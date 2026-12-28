@@ -1,6 +1,22 @@
 <!DOCTYPE html>
 <html lang="en" class="routine-view-active">
 <head>
+  <!--
+    COACH — Strike Caller
+    Single-file application map:
+      CSS 01–10  Design tokens, components, responsive layouts and motion
+      HTML       Training view, Customize view and completion modal
+      JS 01–14   Utilities, defaults, state, workout engine, editors and data
+
+    Editing guide:
+      - Change colors, typography and shared sizing in the :root tokens.
+      - Change page layout in the matching numbered CSS section.
+      - Change visible app structure in the HTML view sections.
+      - Change behavior in the numbered JavaScript sections.
+      - Keep dynamic user-entered text passed through escapeHTML().
+
+    Keep the file self-contained for simple GitHub Pages deployment.
+  -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta id="meta-theme-color" name="theme-color" content="#FAF8F5" />
@@ -39,20 +55,31 @@
       --shadow-float: 0 12px 32px rgba(255, 122, 104, 0.28);
       --shadow-paused: 0 10px 24px rgba(30, 32, 37, 0.2);
       --overlay-bg: rgba(30, 32, 37, 0.45);
+
+      /* Motion */
+      --motion-smooth: 360ms;
+      --motion-spring: cubic-bezier(.22, 1, .36, 1);
+      --motion-card: 560ms cubic-bezier(.2, .78, .22, 1);
+      --motion-glow: 420ms ease;
+      --session-motion-duration: 480ms;
+      --session-motion-ease: cubic-bezier(.22, .61, .36, 1);
+      --session-motion: var(--session-motion-duration) var(--session-motion-ease);
+      --settings-fold-duration: 260ms;
     }
 
+    /* =====================================================================
+       01. Design tokens and global interaction
+       ===================================================================== */
 
-    /* Global interaction polish */
-    :root { --motion-smooth: 360ms; --motion-spring: cubic-bezier(.22,1,.36,1); }
     button,
-.routine-card,
-.settings-card,
-.session-card,
-.callout-area,
-.phase-chip,
-.combo-pill-item,
-.stat-box,
-.nav-pill {
+    .routine-card,
+    .settings-card,
+    .session-card,
+    .callout-area,
+    .phase-chip,
+    .combo-pill-item,
+    .stat-box,
+    .nav-pill {
       transition:
         transform var(--motion-smooth) var(--motion-spring),
         opacity var(--motion-smooth) ease,
@@ -69,11 +96,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .session-card { transform-origin: center; }
-    #view-train.session-mode .session-card { animation: session-expand 480ms var(--motion-spring) both; }
-    @keyframes session-expand {
-      from { opacity: .86; transform: translateY(12px) scale(.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
     .routine-card:hover,
     .settings-card:hover {
       border-color: color-mix(in srgb, var(--coral) 28%, var(--border));
@@ -81,8 +103,8 @@
       transform: none;
     }
     .routine-card,
-.settings-card,
-.session-card {
+    .settings-card,
+    .session-card {
       min-width: 0;
     }
     button:focus-visible, [role="button"]:focus-visible, input:focus-visible {
@@ -108,36 +130,10 @@
     .timer-adjust-btn span { font-size:.68rem; font-weight:800; margin-left:3px; }
     .timer-adjust-btn:hover { background:var(--coral-soft); border-color:var(--coral); }
     .timer-adjust-btn:active { transform:scale(.92); }
-    .timer-adjustments[hidden] { display:none !important; }
     .session-card { cursor:pointer; -webkit-tap-highlight-color:transparent; }
     .session-card:focus-visible {
       outline:3px solid color-mix(in srgb, var(--coral) 55%, transparent);
       outline-offset:4px;
-    }
-    .session-card.is-expanded {
-      flex:1; min-height:0; justify-content:center;
-      gap:clamp(12px, 3vh, 28px);
-      margin:0 0 14px; padding:clamp(18px, 4vh, 34px) 18px;
-    }
-    .session-card.is-expanded .ring-wrap {
-      width:min(min(68vw, 300px), 34vh); height:min(min(68vw, 300px), 34vh);
-      margin:0;
-    }
-    .session-card.is-expanded .ring-svg { width:100%; height:100%; }
-    .session-card.is-expanded .timer-text { font-size:clamp(2.8rem, 12vw, 4rem); }
-    .session-card.is-expanded .callout-area {
-      padding:clamp(18px, 4vh, 30px) 16px;
-    }
-    .session-card.is-expanded .combo-text { font-size:clamp(1.5rem, 6vw, 2rem); }
-    .session-card.is-collapsed { flex:1; min-height:0; justify-content:flex-start; gap:8px; margin-bottom:16px; padding:20px 18px; }
-    .session-card.is-collapsed .ring-wrap {
-      width:184px; height:184px; margin:0;
-    }
-    .session-card.is-collapsed .timer-text { font-size:2.8rem; }
-    .session-card.is-collapsed .callout-area { padding:10px 14px; }
-    .session-card.is-collapsed .combo-text { font-size:1.25rem; }
-    .timer-adjustments, .ring-wrap, .session-card {
-      transition: all 420ms var(--motion-spring);
     }
     .callout-area {
       /* Keep the callout anchored to the card's lower edge in both sizes.
@@ -236,7 +232,9 @@
       padding: calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(26px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
     }
 
-    /* Top Navigation */
+    /* =====================================================================
+       02. App shell and navigation
+       ===================================================================== */
 
     .nav-pills {
       display: flex;
@@ -290,8 +288,9 @@
       transition: background 0.25s ease, color 0.25s ease;
     }
 
-
-    /* Section Headings */
+    /* =====================================================================
+       03. Training overview and routine cards
+       ===================================================================== */
     .top-meta-row {
       display: flex;
       justify-content: space-between;
@@ -341,8 +340,6 @@
     }
 
     .routine-card:active { transform: scale(0.97); }
-    .routine-card.selected { border-color: var(--coral); }
-
     .routine-icon {
       width: 38px;
       height: 38px;
@@ -373,7 +370,9 @@
       overflow-wrap: anywhere;
     }
 
-    /* Active Session Ring & Card */
+    /* =====================================================================
+       04. Active session card, timer and callout
+       ===================================================================== */
     .session-card {
       --phase-color: var(--coral);
       background: var(--surface);
@@ -390,34 +389,6 @@
       position: relative;
       transition: transform 0.25s ease, background 0.25s ease;
     }
-
-    #view-train.session-mode { min-height: 0; }
-    #view-train .top-meta-row,
-#view-train .routine-grid {
-      transition: opacity 260ms ease, transform 360ms var(--motion-spring),
-                  max-height 360ms var(--motion-spring), margin 360ms ease,
-                  padding 360ms ease;
-      max-height: 520px; opacity: 1; overflow: hidden;
-    }
-    #view-train.session-mode .top-meta-row,
-#view-train.session-mode .routine-grid {
-      max-height: 0; opacity: 0; transform: translateY(-10px);
-      margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0;
-      pointer-events: none;
-    }
-    #view-train.session-mode .session-card {
-      flex:1; min-height:0; justify-content:center; gap:clamp(12px, 3vh, 28px);
-      margin:0 0 14px; padding:clamp(18px, 4vh, 34px) 18px;
-    }
-    #view-train.session-mode .ring-wrap {
-      width:min( min(68vw, 300px), 34vh); height:min(min(68vw, 300px), 34vh);
-      margin:0;
-    }
-    #view-train.session-mode .ring-svg { width:100%; height:100%; }
-    #view-train.session-mode .ring-svg circle { transform-origin: 92px 92px; }
-    #view-train.session-mode .timer-text { font-size:clamp(2.8rem, 12vw, 4rem); }
-    #view-train.session-mode .callout-area { padding:clamp(18px, 4vh, 30px) 16px; }
-    #view-train.session-mode .combo-text { font-size:clamp(1.5rem, 6vw, 2rem); }
     #view-train.session-mode .action-bar { margin-top:auto; }
 
     .phase-chip {
@@ -575,8 +546,18 @@
     }
 
     .btn-circle:active { transform: scale(0.95); }
-    .settings-section-note { color:var(--ink-muted); font-size:.78rem; line-height:1.5; margin-bottom:14px; }
-    .settings-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:12px;}
+    .settings-section-note {
+      color: var(--ink-muted);
+      font-size: .78rem;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .settings-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 12px;
+    }
     .settings-action-btn {
       border:1px solid var(--border); background:var(--surface-soft); color:var(--ink);
       border-radius:13px; padding:11px 13px; font-size:.82rem; font-weight:800; cursor:pointer;
@@ -595,7 +576,9 @@
     .danger-zone { border-color:rgba(199,71,58,.28); }
     .file-hidden { display:none; }
 
-    /* Setup & Custom Combos View */
+    /* =====================================================================
+       05. Customize view and combination editor
+       ===================================================================== */
     .settings-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -786,7 +769,9 @@
       padding: 2px 6px;
     }
 
-    /* Bend-Style Completion Summary Modal */
+    /* =====================================================================
+       06. Completion summary modal
+       ===================================================================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -895,11 +880,6 @@
       from { transform: translateY(32px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
-
-    #view-train .session-card {
-      transform: none;
-      animation: none !important;
-    }
     #view-train .ring-wrap {
       position: relative;
       flex: 0 0 auto;
@@ -973,9 +953,13 @@
 
     
   
-    /* Use the document root as the only scroll container. iOS Safari can
-       rubber-band twice when both html and body have independent overflow. */
-    html.routine-view-active {
+    /* =====================================================================
+       07. Viewport and responsive layouts
+       ===================================================================== */
+    /* Keep the Training/Routine screen inside the viewport without
+       changing the document's normal scrolling behavior on Customize. */
+    html.routine-view-active,
+    body.routine-view-active {
       height: 100%;
       min-height: 0;
       overflow: hidden;
@@ -983,37 +967,30 @@
     }
     body.routine-view-active {
       width: 100%;
-      height: 100%;
-      min-height: 0;
-      overflow: visible;
     }
     body.routine-view-active .app-shell {
-      height: 100vh; /* fallback for browsers without svh */
-      height: 100svh; /* stable viewport; avoids toolbar-driven resize jumps */
+      height: 100vh;
+      height: 100dvh;
       min-height: 0;
+      /* Let card shadows and glow effects render beyond their own boxes.
+         The document itself remains locked to the viewport above. */
       overflow: visible;
     }
     body.routine-view-active #view-train {
       min-height: 0;
+      /* Avoid clipping focus rings, shadows, and decorative glows. */
       overflow: visible;
     }
-    html.customize-view-active {
+    html.customize-view-active,
+    body.customize-view-active {
       height: auto;
       min-height: 100%;
       overflow-x: hidden;
       overflow-y: auto;
       overscroll-behavior-y: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-    body.customize-view-active {
-      height: auto;
-      min-height: 100vh;
-      min-height: 100dvh;
-      overflow: visible;
     }
     body.customize-view-active .app-shell {
       height: auto;
-      min-height: 100vh;
       min-height: 100dvh;
       overflow: visible;
     }
@@ -1027,7 +1004,7 @@
         padding-left: calc(clamp(12px, 4vw, 18px) + env(safe-area-inset-left));
         padding-right: calc(clamp(12px, 4vw, 18px) + env(safe-area-inset-right));
         padding-top: calc(12px + env(safe-area-inset-top));
-        padding-bottom: env(safe-area-inset-bottom);
+        padding-bottom: calc(14px + env(safe-area-inset-bottom));
       }
 
       .top-meta-row { gap: 8px; align-items: center; }
@@ -1088,8 +1065,7 @@
         height: clamp(40px, 12vw, 48px);
       }
 
-      #view-train .callout-area,
-      #view-train.session-mode .callout-area {
+      #view-train .callout-area {
         box-sizing: border-box;
         width: 100%;
         min-width: 0;
@@ -1101,8 +1077,7 @@
         overflow: hidden;
         overflow-wrap: anywhere;
       }
-      #view-train .combo-text,
-      #view-train.session-mode .combo-text {
+      #view-train .combo-text {
         max-width: 100%;
         font-size: clamp(1.05rem, 5.2vw, 1.45rem);
         line-height: 1.2;
@@ -1147,9 +1122,9 @@
       /* Keep form controls usable without iOS focus zoom or flex overflow. */
       .nav-pill { min-height: 44px; }
       input[type="number"],
-.combo-input-group input,
-.combo-edit-input,
-.combo-discipline-select { font-size: 16px; }
+    .combo-input-group input,
+    .combo-edit-input,
+    .combo-discipline-select { font-size: 16px; }
       .setting-row > div { flex: 1 1 auto; min-width: 0; padding-right: 12px; }
       .setting-row .setting-stepper { flex: 0 0 auto; max-width: 58%; }
       .setting-row .setting-stepper input[type="number"] { width: 42px; }
@@ -1165,7 +1140,7 @@
     @media (max-width: 600px) and (max-height: 720px) {
       body.routine-view-active .app-shell {
         padding-top: calc(8px + env(safe-area-inset-top));
-        padding-bottom: env(safe-area-inset-bottom);
+        padding-bottom: calc(8px + env(safe-area-inset-bottom));
       }
       .main-nav { margin-bottom: 10px; }
       #view-train .routine-grid { margin-bottom: 10px; }
@@ -1182,7 +1157,7 @@
         padding-top: 8px;
         padding-bottom: 8px;
       }
-      #view-train .action-bar { margin-bottom: 0; }
+      #view-train .action-bar { margin-bottom: 4px; }
     }
 
     @media (max-width: 340px) {
@@ -1303,75 +1278,6 @@
       #view-train .action-bar { margin-bottom: 6px; }
     }
 
-
-    /* Session/card motion polish: keep the existing state changes, but let the
-       dimensions and spacing settle together instead of snapping between modes. */
-    :root {
-      --motion-card: 560ms cubic-bezier(.2, .78, .22, 1);
-      --motion-glow: 420ms ease;
-    }
-
-    #view-train .session-card {
-      transition:
-        flex-grow var(--motion-card),
-        flex-shrink var(--motion-card),
-        flex-basis var(--motion-card),
-        min-height var(--motion-card),
-        padding var(--motion-card),
-        margin var(--motion-card),
-        gap var(--motion-card),
-        border-radius var(--motion-glow),
-        background-color var(--motion-glow),
-        box-shadow var(--motion-glow),
-        transform var(--motion-card),
-        opacity var(--motion-glow);
-    }
-
-    #view-train .ring-wrap {
-      transition:
-        width var(--motion-card),
-        height var(--motion-card),
-        margin var(--motion-card),
-        transform var(--motion-card),
-        filter var(--motion-glow);
-    }
-
-    #view-train .timer-text {
-      transition:
-        font-size var(--motion-card),
-        color var(--motion-glow),
-        text-shadow var(--motion-glow);
-    }
-
-    #view-train .session-card .callout-area {
-      transition:
-        padding var(--motion-card),
-        min-height var(--motion-card),
-        flex-basis var(--motion-card),
-        background-color var(--motion-glow),
-        border-color var(--motion-glow),
-        box-shadow var(--motion-glow),
-        transform var(--motion-card);
-    }
-
-    #view-train .session-card .combo-text {
-      transition:
-        font-size var(--motion-card),
-        color var(--motion-glow),
-        opacity 240ms ease,
-        transform 300ms cubic-bezier(.2, .78, .22, 1);
-    }
-
-    #view-train .top-meta-row,
-#view-train .routine-grid {
-      transition:
-        opacity 420ms ease,
-        transform var(--motion-card),
-        max-height var(--motion-card),
-        margin var(--motion-card),
-        padding var(--motion-card);
-    }
-
     /* Soft ambient light behind the SVG, with a brighter edge on the progress
        stroke. The rest phase automatically changes the glow to the rest color. */
     #view-train .ring-wrap {
@@ -1394,10 +1300,6 @@
       filter: blur(14px);
       opacity: .72;
       transform: scale(.94);
-      transition:
-        opacity var(--motion-glow),
-        transform var(--motion-card),
-        background var(--motion-glow);
     }
 
     #view-train .ring-svg {
@@ -1432,14 +1334,6 @@
         transparent 72%
       );
     }
-
-    #view-train .session-card.is-expanded {
-      border-color: color-mix(in srgb, var(--session-phase) 72%, var(--border));
-      box-shadow:
-        0 14px 36px color-mix(in srgb, var(--coral) 12%, transparent),
-        var(--shadow-card);
-    }
-
     @media (prefers-reduced-motion: reduce) {
       #view-train .ring-wrap::before {
         transition: none;
@@ -1448,6 +1342,9 @@
 
   
 
+    /* =====================================================================
+       08. Presets, collapsible settings and interaction polish
+       ===================================================================== */
     /* Quick presets: tap to apply, hold to save the current settings. */
     .preset-btn {
       min-width: 0;
@@ -1467,8 +1364,6 @@
     #preset-status { min-height: 1.2em; }
     .settings-card-toggle { cursor: pointer; }
     .settings-card-collapsed > .settings-card-toggle { margin-bottom: 0 !important; }
-    .settings-card-content[hidden] { display: none !important; }
-
     /* Subtle direction cue for the existing collapsible settings headings. */
     #view-setup .settings-card-toggle {
       display: flex;
@@ -1493,50 +1388,19 @@
       opacity: .62;
       transform: rotate(-45deg);
     }
-
-    /* Keep the timer wrapper in the layout in both states. Animating its
-       flex growth (rather than switching display:contents <-> flex) prevents
-       the ring and adjustment controls from jumping during card transitions. */
-    #view-train .timer-center-slot {
-      display: flex;
-      flex: 0 0 auto;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: clamp(12px, 3vh, 28px);
-      width: 100%;
-      min-height: 0;
-      transition: flex-grow var(--motion-card), flex-basis var(--motion-card),
-                  gap var(--motion-card);
-    }
-    #view-train .session-card.is-collapsed .timer-center-slot {
-      flex: 1 1 0%;
-      gap: 0;
-    }
-    #view-train .session-card.is-expanded .timer-center-slot {
-      flex: 0 0 auto;
-      gap: clamp(12px, 3vh, 28px);
-    }
-    #view-train .timer-center-slot > .ring-wrap {
-      margin: 0;
-      align-self: center;
-    }
   
 
-    /* ------------------------------------------------------------------
-       Session card motion — single, coordinated transition system.
+    /* =====================================================================
+       09. Session-card motion system
+       =====================================================================
+       One coordinated transition system owns the card morph. The header's
+       measured collapse/expand is animated in JavaScript with WAAPI.
        The previous layered spring/keyframe/flex transitions competed with
        one another, which caused the double rebound on open and the snap on
        close. The card now uses one calm easing curve in both directions.
        ------------------------------------------------------------------ */
-    :root {
-      --session-motion-duration: 520ms;
-      --session-motion-ease: cubic-bezier(.4, 0, .2, 1);
-      --session-motion: var(--session-motion-duration) var(--session-motion-ease);
-    }
 
     /* Do not run a second entrance animation on top of the layout morph. */
-    #view-train.session-mode { min-height: 0; }
     #view-train .session-card,
     #view-train.session-mode .session-card {
       animation: none !important;
@@ -1592,17 +1456,14 @@
       height: auto;
       aspect-ratio: 1 / 1;
       margin: 0;
-      transition: width var(--session-motion);
-    }
+      }
     #view-train .session-card.is-expanded .ring-wrap {
       width: min(min(68vw, 300px), 34dvh);
     }
 
     #view-train .session-card .timer-text {
       font-size: clamp(2.15rem, 10vw, 2.8rem);
-      transition: font-size var(--session-motion), color 220ms ease,
-                  text-shadow 220ms ease;
-    }
+      }
     #view-train .session-card.is-expanded .timer-text {
       font-size: clamp(2.8rem, 12vw, 4rem);
     }
@@ -1647,22 +1508,13 @@
       margin-top: auto;
       min-height: 76px;
       padding: 10px 14px;
-      transition:
-        padding var(--session-motion),
-        min-height var(--session-motion),
-        background-color 240ms ease,
-        border-color 240ms ease,
-        box-shadow 240ms ease,
-        transform 240ms ease;
-    }
+      }
     #view-train .session-card.is-expanded .callout-area {
       padding: clamp(18px, 4vh, 30px) 16px;
     }
     #view-train .session-card .combo-text {
       font-size: 1.25rem;
-      transition: font-size var(--session-motion), color 220ms ease,
-                  opacity 180ms ease;
-    }
+      }
     #view-train .session-card.is-expanded .combo-text {
       font-size: clamp(1.5rem, 6vw, 2rem);
     }
@@ -1671,19 +1523,13 @@
        Their opacity is slightly quicker, so they fade away without leading
        the card's size change. */
     #view-train .top-meta-row,
-#view-train .routine-grid {
+    #view-train .routine-grid {
       height: auto;
       max-height: none;
       overflow: hidden;
-      transition:
-        height var(--session-motion),
-        margin var(--session-motion),
-        padding var(--session-motion),
-        transform var(--session-motion),
-        opacity 300ms ease;
     }
     #view-train.session-mode .top-meta-row,
-#view-train.session-mode .routine-grid {
+    #view-train.session-mode .routine-grid {
       height: 0;
       max-height: none;
       transition:
@@ -1758,24 +1604,17 @@
 
     @media (prefers-reduced-motion: reduce) {
       #view-train .session-card,
-#view-train .session-card *,
-#view-train .top-meta-row,
-#view-train .routine-grid {
+    #view-train .session-card *,
+    #view-train .top-meta-row,
+    #view-train .routine-grid {
         transition-duration: .01ms !important;
       }
     }
-
 
     /* ------------------------------------------------------------------
        Final polish: stable session layout, animated settings tiles,
        aligned combination selector, phase-aware control shadows.
        ------------------------------------------------------------------ */
-    :root {
-      --session-motion-duration: 480ms;
-      --session-motion-ease: cubic-bezier(.22,.61,.36,1);
-      --session-motion: var(--session-motion-duration) var(--session-motion-ease);
-      --settings-fold-duration: 260ms;
-    }
 
     /* Use the same selected-outline treatment for the session card. */
     .routine-card.selected {
@@ -1808,14 +1647,14 @@
     /* The measured chrome elements are animated by one reversible WAAPI
        transition. No CSS height transition runs concurrently. */
     #view-train .top-meta-row,
-#view-train .routine-grid {
+    #view-train .routine-grid {
       box-sizing: border-box;
       overflow: hidden;
       transition: none;
       will-change: height, opacity, transform;
     }
     #view-train.session-mode .top-meta-row,
-#view-train.session-mode .routine-grid {
+    #view-train.session-mode .routine-grid {
       height: 0;
       max-height: none;
       margin-top: 0;
@@ -1985,7 +1824,6 @@
       }
     }
 
-
     /* Keep the Combinations collapse arrow at the far edge of its full header,
        after the discipline selector, rather than between the two controls. */
     #view-setup .settings-card-heading-row h2.settings-card-toggle::after {
@@ -2021,7 +1859,9 @@
       }
     }
 
-
+    /* =====================================================================
+       10. Phase-aware colors and controls
+       ===================================================================== */
     /* One shared phase accent for the ring, session outline, callout and
        in-session Pause/Resume control. Ready/Work use the theme accent;
        Recovery uses the sage phase color. */
@@ -2090,6 +1930,7 @@
 
   <!-- ROUTINE / ACTIVE VIEW -->
   <section id="view-train" class="view active">
+    <!-- Training overview: heading, discipline selector and active session. -->
     <div class="top-meta-row">
       <h2 class="section-title">Daily Striking</h2>
       <p class="streak-pill" id="lifetime-subtitle">0 lifetime rounds</p>
@@ -2148,6 +1989,7 @@
       </div>
     </div>
 
+    <!-- Primary workout actions. -->
     <div class="action-bar">
       <button class="btn-circle" title="Reset" onclick="resetWorkout()">↺</button>
       <button id="btn-main" class="btn-main" onclick="toggleWorkout()">Start Training</button>
@@ -2159,6 +2001,7 @@
   <!-- CUSTOMIZE VIEW -->
   <section id="view-setup" class="view">
 
+    <!-- Customize: reusable workout presets. -->
     <div class="settings-card">
       <h2>Quick Presets</h2>
       <p class="section-subtitle" style="margin-bottom: 18px;">Tap to apply a preset to the selected discipline.<br>Press and hold to save a preset to the current settings.</p>
@@ -2168,6 +2011,7 @@
       <p class="data-status" id="preset-status" role="status" aria-live="polite"></p>
     </div>
 
+    <!-- Customize: per-discipline workout settings. -->
     <div class="settings-card">
       <h2 class="section-title" style="margin-bottom: 4px;">Settings</h2>
       <p class="section-subtitle" style="margin-bottom: 18px;">Adjust your rounds, work and rest lengths, and other settings.</p>
@@ -2176,38 +2020,59 @@
           <div class="setting-label">Rounds</div>
           <div class="setting-desc">Total active rounds</div>
         </div>
-        <div class="setting-stepper"><button class="stepper-btn" type="button" aria-label="Decrease rounds" onclick="stepSetting(&quot;cfg-rounds&quot;, -1)">−</button><input type="number" id="cfg-rounds" value="3" min="1" max="15" onchange="saveConfig()" /><button class="stepper-btn" type="button" aria-label="Increase rounds" onclick="stepSetting(&quot;cfg-rounds&quot;, 1)">+</button></div>
+        <div class="setting-stepper">
+          <button class="stepper-btn" type="button" aria-label="Decrease rounds" onclick="stepSetting('cfg-rounds', -1)">−</button>
+          <input type="number" id="cfg-rounds" value="3" min="1" max="15" onchange="saveConfig()" />
+          <button class="stepper-btn" type="button" aria-label="Increase rounds" onclick="stepSetting('cfg-rounds', 1)">+</button>
+        </div>
       </div>
       <div class="setting-row">
         <div>
           <div class="setting-label">Work Duration</div>
           <div class="setting-desc">Seconds per round</div>
         </div>
-        <div class="setting-stepper"><button class="stepper-btn" type="button" aria-label="Decrease work duration" onclick="stepSetting(&quot;cfg-work&quot;, -1)">−</button><input type="number" id="cfg-work" value="180" min="15" max="600" onchange="saveConfig()" /><button class="stepper-btn" type="button" aria-label="Increase work duration" onclick="stepSetting(&quot;cfg-work&quot;, 1)">+</button></div>
+        <div class="setting-stepper">
+          <button class="stepper-btn" type="button" aria-label="Decrease work duration" onclick="stepSetting('cfg-work', -1)">−</button>
+          <input type="number" id="cfg-work" value="180" min="15" max="600" onchange="saveConfig()" />
+          <button class="stepper-btn" type="button" aria-label="Increase work duration" onclick="stepSetting('cfg-work', 1)">+</button>
+        </div>
       </div>
       <div class="setting-row">
         <div>
           <div class="setting-label">Rest Duration</div>
           <div class="setting-desc">Seconds between rounds</div>
         </div>
-        <div class="setting-stepper"><button class="stepper-btn" type="button" aria-label="Decrease rest duration" onclick="stepSetting(&quot;cfg-rest&quot;, -1)">−</button><input type="number" id="cfg-rest" value="60" min="10" max="300" onchange="saveConfig()" /><button class="stepper-btn" type="button" aria-label="Increase rest duration" onclick="stepSetting(&quot;cfg-rest&quot;, 1)">+</button></div>
+        <div class="setting-stepper">
+          <button class="stepper-btn" type="button" aria-label="Decrease rest duration" onclick="stepSetting('cfg-rest', -1)">−</button>
+          <input type="number" id="cfg-rest" value="60" min="10" max="300" onchange="saveConfig()" />
+          <button class="stepper-btn" type="button" aria-label="Increase rest duration" onclick="stepSetting('cfg-rest', 1)">+</button>
+        </div>
       </div>
       <div class="setting-row">
         <div>
           <div class="setting-label">Execution Gap</div>
           <div class="setting-desc">Pause after callout (sec)</div>
         </div>
-        <div class="setting-stepper"><button class="stepper-btn" type="button" aria-label="Decrease execution gap" onclick="stepSetting(&quot;cfg-gap&quot;, -1)">−</button><input type="number" id="cfg-gap" value="3.5" step="0.5" min="1" max="15" onchange="saveConfig()" /><button class="stepper-btn" type="button" aria-label="Increase execution gap" onclick="stepSetting(&quot;cfg-gap&quot;, 1)">+</button></div>
+        <div class="setting-stepper">
+          <button class="stepper-btn" type="button" aria-label="Decrease execution gap" onclick="stepSetting('cfg-gap', -1)">−</button>
+          <input type="number" id="cfg-gap" value="3.5" step="0.5" min="1" max="15" onchange="saveConfig()" />
+          <button class="stepper-btn" type="button" aria-label="Increase execution gap" onclick="stepSetting('cfg-gap', 1)">+</button>
+        </div>
       </div>
       <div class="setting-row">
         <div>
           <div class="setting-label">Voice Speed</div>
           <div class="setting-desc">1.25x brisk burst</div>
         </div>
-        <div class="setting-stepper"><button class="stepper-btn" type="button" aria-label="Decrease voice speed" onclick="stepSetting(&quot;cfg-rate&quot;, -1)">−</button><input type="number" id="cfg-rate" value="1.25" step="0.05" min="0.8" max="1.8" onchange="saveConfig()" /><button class="stepper-btn" type="button" aria-label="Increase voice speed" onclick="stepSetting(&quot;cfg-rate&quot;, 1)">+</button></div>
+        <div class="setting-stepper">
+          <button class="stepper-btn" type="button" aria-label="Decrease voice speed" onclick="stepSetting('cfg-rate', -1)">−</button>
+          <input type="number" id="cfg-rate" value="1.25" step="0.05" min="0.8" max="1.8" onchange="saveConfig()" />
+          <button class="stepper-btn" type="button" aria-label="Increase voice speed" onclick="stepSetting('cfg-rate', 1)">+</button>
+        </div>
       </div>
     </div>
 
+    <!-- Customize: editable combination lists, separated by discipline. -->
     <div class="settings-card">
       <div class="settings-card-heading-row">
         <h2>Combinations</h2>
@@ -2222,8 +2087,7 @@
       <div id="combo-list" class="combo-pills"></div>
     </div>
 
-    <!-- Training/audio controls are intentionally always enabled; theme follows the device automatically. -->
-
+    <!-- Customize: backup, restore and destructive data actions. -->
     <div class="settings-card danger-zone">
       <h2>Data Management</h2>
       <p class="settings-section-note">Your training history and preferences are stored locally in this browser. Export a backup before clearing browser data or moving to another device. Backup includes settings, combinations and recorded activity.</p>
@@ -2231,8 +2095,7 @@
         <button class="settings-action-btn primary" onclick="exportAppData()">Export Backup</button>
         <button class="settings-action-btn" onclick="document.getElementById('import-data-file').click()">Import Backup</button>
         <input class="file-hidden" type="file" id="import-data-file" accept="application/json,.json" onchange="importAppData(event)" />
-        </div>
-      <h2></h2>
+      </div>
       <h2>Delete All Data</h2>
       <div class="settings-actions">
         <p class="settings-section-note">Permanently erase all data saved. This cannot be undone.<br>Export a backup first if you may want your data later.</p>
@@ -2246,8 +2109,8 @@
 <div class="modal-backdrop" id="summary-modal" onclick="if(event.target===this) closeSummary()">
   <div class="summary-sheet">
     <div class="celebrate-badge">✓</div>
-    <h2>Training Complete</h2>
-    <p id="sum-discipline-msg">Great work on your Kickboxing session.</p>
+    <h2>Routine Complete</h2>
+    <p id="sum-discipline-msg">Great work on your Kickboxing session</p>
 
     <div class="stats-trio">
       <div class="stat-box">
@@ -2269,14 +2132,29 @@
   </div>
 </div>
 
-
 <script>
+  /* =====================================================================
+     01. Service worker
+     ===================================================================== */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
   }
 
+  // Escape dynamic text before inserting it into HTML templates.
+  function escapeHTML(value) {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  /* =====================================================================
+     02. Discipline combinations and quick-preset defaults
+     ===================================================================== */
   const PRESETS = {
     kickboxing: [
       "Slip",
@@ -2355,6 +2233,9 @@
     endurance: { name: 'Endurance', emoji: '💪', rounds: 5, work: 300, rest: 60, gap: 3, rate: 1.25 }
   };
 
+  /* =====================================================================
+     03. Persistence, validation and initial application state
+     ===================================================================== */
   function readStoredJSON(key, fallback = null) {
     try {
       const value = localStorage.getItem(key);
@@ -2476,7 +2357,7 @@
     running: false,
     phase: 'READY',
     discipline: savedDiscipline,
-    comboEditorDiscipline: PRESETS[savedDiscipline] ? savedDiscipline : 'kickboxing',
+    comboEditorDiscipline: savedDiscipline,
     combosByDiscipline: initialCombosByDiscipline,
     quickPresets: loadSharedQuickPresets(),
     configsByDiscipline: initialConfigsByDiscipline,
@@ -2499,6 +2380,9 @@
     }
   };
 
+  /* =====================================================================
+     04. Session-card expand/collapse motion
+     ===================================================================== */
   let sessionCardExpanded = false;
   let sessionChromeMotionToken = 0;
   const sessionChromeAnimations = new WeakMap();
@@ -2607,6 +2491,9 @@
     }
   }
 
+  /* =====================================================================
+     05. Training history and streaks
+     ===================================================================== */
   function formatDateKey(dateObj) {
     return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
   }
@@ -2674,7 +2561,7 @@
     refreshStreakDisplay();
 
     const discLabel = getDisciplineLabel(state.discipline);
-    document.getElementById('sum-discipline-msg').textContent = `Great work on your ${discLabel} session.`;
+    document.getElementById('sum-discipline-msg').textContent = `Great work on your ${discLabel} session`;
     document.getElementById('sum-streak').textContent = state.stats.streak;
     document.getElementById('sum-rounds').textContent = sessionRounds;
     document.getElementById('sum-mins').textContent = Math.max(1, Math.round(sessionSecs / 60));
@@ -2686,6 +2573,9 @@
     document.getElementById('summary-modal').classList.remove('open');
   }
 
+  /* =====================================================================
+     06. System theme
+     ===================================================================== */
   const systemThemeQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
   function applySystemTheme() {
@@ -2701,7 +2591,9 @@
     else if (systemThemeQuery.addListener) systemThemeQuery.addListener(applySystemTheme);
   }
 
-
+  /* =====================================================================
+     07. Audio, voice and haptic feedback
+     ===================================================================== */
   const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
   // Best-effort haptics on browsers/devices that implement the Vibration API.
@@ -2783,6 +2675,9 @@
     } catch (_) {}
   }
 
+  /* =====================================================================
+     08. Workout timer and session controls
+     ===================================================================== */
   function toggleWorkout() {
     const btn = document.getElementById('btn-main');
     if (state.running) {
@@ -2862,7 +2757,7 @@
     clearInterval(state.timerId);
     clearTimeout(state.gapId);
 
-    setCalloutText('Training Complete', `${state.config.rounds} rounds completed`);
+    setCalloutText('Routine Complete', `${state.config.rounds} rounds completed`);
     const btn = document.getElementById('btn-main');
     btn.textContent = 'Start Again';
     btn.classList.remove('paused');
@@ -2938,6 +2833,9 @@
     ring.style.strokeDashoffset = offset;
   }
 
+  /* =====================================================================
+     09. Navigation and discipline selection
+     ===================================================================== */
   function switchView(viewName) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
@@ -2950,7 +2848,7 @@
     document.body.classList.toggle('routine-view-active', isTraining);
     document.documentElement.classList.toggle('customize-view-active', !isTraining);
     document.body.classList.toggle('customize-view-active', !isTraining);
-    if (isTraining) document.documentElement.scrollTop = 0;
+    window.scrollTo(0, 0);
   }
 
   function selectDiscipline(name) {
@@ -3000,6 +2898,9 @@
     }
   }
 
+  /* =====================================================================
+     10. Combination editor and settings
+     ===================================================================== */
   function selectComboEditorDiscipline(name) {
     if (!PRESETS[name]) return;
     state.comboEditorDiscipline = name;
@@ -3119,11 +3020,6 @@
     });
   }
 
-  function escapeComboAttribute(value) {
-    return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;')
-      .replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  }
-
   function renderCombos() {
     const list = document.getElementById('combo-list');
     const select = document.getElementById('combo-discipline-select');
@@ -3140,7 +3036,7 @@
 
     list.innerHTML = editorCombos.map((c, i) => `
       <div class="combo-pill-item">
-        <input class="combo-edit-input" type="text" value="${escapeComboAttribute(c)}"
+        <input class="combo-edit-input" type="text" value="${escapeHTML(c)}"
           aria-label="Edit combination ${i + 1}"
           onchange="updateCombo(${i}, this.value)"
           onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" />
@@ -3149,11 +3045,9 @@
     `).join('');
   }
 
-
-  function escapePresetHTML(value) {
-    return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
+  /* =====================================================================
+     11. Quick preset rendering and interactions
+     ===================================================================== */
 
   function formatPresetDuration(seconds) {
     const value = Number(seconds) || 0;
@@ -3161,7 +3055,6 @@
     if (value >= 60) return `${Math.floor(value / 60)} min ${value % 60} sec`;
     return `${value} sec`;
   }
-
 
   function saveQuickPresets() {
     localStorage.setItem('sc_quick_presets', JSON.stringify(state.quickPresets));
@@ -3173,8 +3066,8 @@
     const presets = state.quickPresets;
     grid.innerHTML = Object.entries(presets).map(([id, preset]) => `
       <button type="button" class="preset-btn" data-preset-id="${id}"
-        aria-label="Apply ${escapePresetHTML(preset.name)} to ${escapePresetHTML(getDisciplineLabel(state.discipline))}. Press and hold to save the current Settings values into this shared preset template.">
-        <strong>${escapePresetHTML(preset.emoji)} ${escapePresetHTML(preset.name)}</strong>
+        aria-label="Apply ${escapeHTML(preset.name)} to ${escapeHTML(getDisciplineLabel(state.discipline))}. Press and hold to save the current Settings values into this shared preset template.">
+        <strong>${escapeHTML(preset.emoji)} ${escapeHTML(preset.name)}</strong>
         <span>${preset.rounds} rounds · ${formatPresetDuration(preset.work)} : ${formatPresetDuration(preset.rest)}</span>
       </button>
     `).join('');
@@ -3325,6 +3218,9 @@
     saveConfig();
   }
 
+  /* =====================================================================
+     12. Collapsible settings cards
+     ===================================================================== */
   function setupSettingsCardCollapsibles() {
     const cards = document.querySelectorAll('#view-setup .settings-card');
     cards.forEach((card, index) => {
@@ -3380,7 +3276,9 @@
     });
   }
 
-
+  /* =====================================================================
+     13. Backup, restore and data reset
+     ===================================================================== */
   function exportAppData() {
     const backup = {
       app: 'COACH', formatVersion: 1, exportedAt: new Date().toISOString(),
@@ -3443,7 +3341,9 @@
     location.reload();
   }
 
-  // Initialize
+  /* =====================================================================
+     14. Application startup
+     ===================================================================== */
   applySystemTheme();
   setSessionCardExpanded(false);
   refreshStreakDisplay();
@@ -3453,13 +3353,8 @@
   document.getElementById('cfg-gap').value = state.config.gap;
   document.getElementById('cfg-rate').value = state.config.rate;
   selectDiscipline(state.discipline);
-  saveConfig();
-  updateRoutineCardMeta();
-  renderCombos();
-  renderQuickPresets();
   setupQuickPresetInteractions();
   setupSettingsCardCollapsibles();
-  updateUI();
 </script>
 </body>
 </html>
