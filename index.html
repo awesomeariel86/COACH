@@ -1471,7 +1471,7 @@
 
   
 
-    /* Quick preset editing — styled to match the existing COACH settings cards. */
+    /* Quick presets: tap to apply, hold to save the current settings. */
     .preset-btn {
       min-width: 0;
       min-height: 68px;
@@ -1489,108 +1489,7 @@
       outline: 3px solid color-mix(in srgb, var(--coral) 55%, transparent);
       outline-offset: 3px;
     }
-
-    .preset-editor-modal {
-      align-items: center;
-      z-index: 120;
-    }
-    .preset-editor-sheet {
-      width: 100%;
-      max-width: 460px;
-      max-height: calc(100vh - 40px);
-      max-height: calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      background: var(--surface);
-      color: var(--ink);
-      border: 1px solid var(--border);
-      border-radius: 28px;
-      padding: 24px;
-      text-align: left;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, .25);
-      animation: slideUp .28s cubic-bezier(.22, 1, .36, 1);
-    }
-    .preset-editor-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-    .preset-editor-header h2 {
-      margin: 0 0 5px;
-      font-size: 1rem;
-      font-weight: 800;
-      letter-spacing: 0;
-    }
-    .preset-editor-header p,
-    .preset-editor-note {
-      margin: 0;
-      color: var(--ink-muted);
-      font-size: .78rem;
-      line-height: 1.5;
-    }
-    .preset-editor-close {
-      flex: 0 0 40px;
-      width: 40px;
-      height: 40px;
-      border: 1px solid var(--border);
-      border-radius: 50%;
-      background: var(--surface-soft);
-      color: var(--ink);
-      font-size: 1.5rem;
-      line-height: 1;
-      cursor: pointer;
-    }
-    .preset-editor-fields {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-    .preset-field {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      min-width: 0;
-      color: var(--ink-muted);
-      font-size: .78rem;
-      font-weight: 750;
-    }
-    .preset-field-name { grid-column: 1 / -1; }
-    .preset-field input {
-      box-sizing: border-box;
-      width: 100%;
-      min-width: 0;
-      min-height: 46px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      background: var(--surface-soft);
-      color: var(--ink);
-      font: inherit;
-      font-size: 1rem;
-      font-weight: 700;
-    }
-    .preset-field input:focus-visible {
-      outline: 3px solid color-mix(in srgb, var(--coral) 45%, transparent);
-      outline-offset: 2px;
-    }
-    .preset-editor-note { margin-top: 16px; }
-    .preset-editor-actions {
-      justify-content: flex-end;
-      margin-top: 18px;
-    }
-    .preset-editor-actions button { min-height: 44px; }
-    @media (max-width: 600px) {
-      .preset-editor-modal { align-items: flex-end; }
-      .preset-editor-sheet { border-radius: 26px 26px 0 0; }
-    }
-    @media (max-width: 380px) {
-      .preset-editor-sheet { padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
-      .preset-editor-fields { gap: 11px; }
-      .preset-field { font-size: .73rem; }
-    }
-
+    #preset-status { min-height: 1.2em; }
   </style>
 </head>
 <body class="routine-view-active">
@@ -1674,10 +1573,11 @@
 
     <div class="settings-card">
       <h2>Quick Presets</h2>
-      <p class="section-subtitle" style="margin-bottom: 18px;">Tap to apply a training structure, press and hold to edit it.</p>
+      <p class="section-subtitle" style="margin-bottom: 18px;">Tap to apply a preset. Press and hold to save the current Pacing &amp; Rounds settings to it.</p>
       <div class="preset-grid" id="preset-grid" aria-label="Quick training presets">
         <!-- Preset buttons are rendered from saved preset settings. -->
       </div>
+      <p class="data-status" id="preset-status" role="status" aria-live="polite"></p>
     </div>
 
     <div class="settings-card">
@@ -1781,50 +1681,6 @@
   </div>
 </div>
 
-
-<!-- QUICK PRESET EDITOR -->
-<div class="modal-backdrop preset-editor-modal" id="preset-editor-modal" aria-hidden="true"
-  onclick="if(event.target===this) closeQuickPresetEditor()">
-  <div class="preset-editor-sheet" role="dialog" aria-modal="true" aria-labelledby="preset-editor-title">
-    <div class="preset-editor-header">
-      <div>
-        <h2 id="preset-editor-title">Edit Quick Preset</h2>
-        <p>Customize the structure applied when you tap this preset.</p>
-      </div>
-      <button class="preset-editor-close" type="button" onclick="closeQuickPresetEditor()" aria-label="Close preset editor">×</button>
-    </div>
-    <form id="preset-editor-form" onsubmit="event.preventDefault(); saveQuickPreset();">
-      <div class="preset-editor-fields">
-        <label class="preset-field preset-field-name">Preset name
-          <input id="preset-edit-name" type="text" maxlength="28" autocomplete="off" required />
-        </label>
-        <label class="preset-field">Emoji
-          <input id="preset-edit-emoji" type="text" maxlength="8" autocomplete="off" required />
-        </label>
-        <label class="preset-field">Number of rounds
-          <input id="preset-edit-rounds" type="number" min="1" max="15" step="1" required />
-        </label>
-        <label class="preset-field">Work time (seconds)
-          <input id="preset-edit-work" type="number" min="15" max="600" step="1" required />
-        </label>
-        <label class="preset-field">Rest time (seconds)
-          <input id="preset-edit-rest" type="number" min="10" max="300" step="1" required />
-        </label>
-        <label class="preset-field">Execution gap (seconds)
-          <input id="preset-edit-gap" type="number" min="1" max="15" step="0.5" required />
-        </label>
-        <label class="preset-field">Voice speed (×)
-          <input id="preset-edit-rate" type="number" min="0.8" max="1.8" step="0.05" required />
-        </label>
-      </div>
-      <p class="preset-editor-note">Changes are saved on this device and included in COACH backups.</p>
-      <div class="settings-actions preset-editor-actions">
-        <button class="settings-action-btn" type="button" onclick="closeQuickPresetEditor()">Cancel</button>
-        <button class="settings-action-btn primary" type="submit">Save preset</button>
-      </div>
-    </form>
-  </div>
-</div>
 
 <script>
   if ('serviceWorker' in navigator) {
@@ -2598,100 +2454,65 @@
     if (!grid) return;
     grid.innerHTML = Object.entries(state.quickPresets).map(([id, preset]) => `
       <button type="button" class="preset-btn" data-preset-id="${id}"
-        aria-label="Apply ${escapePresetHTML(preset.name)}. Press and hold to edit.">
+        aria-label="Apply ${escapePresetHTML(preset.name)}. Press and hold to save the current Pacing and Rounds settings to this preset.">
         <strong>${escapePresetHTML(preset.emoji)} ${escapePresetHTML(preset.name)}</strong>
         <span>${preset.rounds} rounds · ${formatPresetDuration(preset.work)} : ${formatPresetDuration(preset.rest)}</span>
       </button>
     `).join('');
   }
 
-  let editingQuickPresetId = null;
-  let presetEditorReturnFocus = null;
   let presetHoldTimer = null;
   let presetHoldButton = null;
   let presetHoldPointerId = null;
   let presetHoldStart = null;
   let suppressPresetClickUntil = 0;
-  let suppressPresetClickButton = null;
+  let suppressPresetClickId = null;
   let suppressPresetClickReset = null;
 
-  function suppressPresetClickFor(button) {
-    suppressPresetClickButton = button;
+  function showPresetStatus(message) {
+    const status = document.getElementById('preset-status');
+    if (status) status.textContent = message;
+  }
+
+  function suppressPresetClickFor(id) {
+    suppressPresetClickId = id;
     suppressPresetClickUntil = Date.now() + 1400;
     if (suppressPresetClickReset !== null) clearTimeout(suppressPresetClickReset);
     suppressPresetClickReset = window.setTimeout(() => {
-      suppressPresetClickButton = null;
+      suppressPresetClickId = null;
       suppressPresetClickUntil = 0;
       suppressPresetClickReset = null;
     }, 1500);
   }
 
-  function openQuickPresetEditor(id, triggerButton = null) {
+  function saveCurrentSettingsToPreset(id) {
     const preset = state.quickPresets[id];
-    const modal = document.getElementById('preset-editor-modal');
-    if (!preset || !modal) return;
-    editingQuickPresetId = id;
-    presetEditorReturnFocus = triggerButton || document.activeElement;
-    document.getElementById('preset-edit-name').value = preset.name;
-    document.getElementById('preset-edit-emoji').value = preset.emoji;
-    document.getElementById('preset-edit-rounds').value = preset.rounds;
-    document.getElementById('preset-edit-work').value = preset.work;
-    document.getElementById('preset-edit-rest').value = preset.rest;
-    document.getElementById('preset-edit-gap').value = preset.gap;
-    document.getElementById('preset-edit-rate').value = preset.rate;
-    document.getElementById('preset-editor-title').textContent = `Edit ${preset.name}`;
-    modal.classList.add('open');
-    modal.setAttribute('aria-hidden', 'false');
-    window.setTimeout(() => document.getElementById('preset-edit-name').focus(), 30);
-  }
+    if (!preset) return false;
 
-  function closeQuickPresetEditor() {
-    const modal = document.getElementById('preset-editor-modal');
-    if (!modal) return;
-    const editedId = editingQuickPresetId;
-    modal.classList.remove('open');
-    modal.setAttribute('aria-hidden', 'true');
-    editingQuickPresetId = null;
-    window.setTimeout(() => {
-      const grid = document.getElementById('preset-grid');
-      const replacement = editedId && grid ? grid.querySelector(`[data-preset-id="${editedId}"]`) : null;
-      if (replacement) replacement.focus();
-      else if (presetEditorReturnFocus && typeof presetEditorReturnFocus.focus === 'function') presetEditorReturnFocus.focus();
-      presetEditorReturnFocus = null;
-    }, 0);
-  }
-
-  function saveQuickPreset() {
-    if (!editingQuickPresetId || !state.quickPresets[editingQuickPresetId]) return;
-    const current = state.quickPresets[editingQuickPresetId];
-    const name = document.getElementById('preset-edit-name').value.trim();
-    const emoji = document.getElementById('preset-edit-emoji').value.trim();
-    const rounds = Number(document.getElementById('preset-edit-rounds').value);
-    const work = Number(document.getElementById('preset-edit-work').value);
-    const rest = Number(document.getElementById('preset-edit-rest').value);
-    const gap = Number(document.getElementById('preset-edit-gap').value);
-    const rate = Number(document.getElementById('preset-edit-rate').value);
-    const form = document.getElementById('preset-editor-form');
-    if (!name || !emoji || !Number.isFinite(rounds) || !Number.isFinite(work) ||
-        !Number.isFinite(rest) || !Number.isFinite(gap) || !Number.isFinite(rate)) {
-      form.reportValidity();
-      return;
+    const fieldIds = ['cfg-rounds', 'cfg-work', 'cfg-rest', 'cfg-gap', 'cfg-rate'];
+    const fields = fieldIds.map(fieldId => document.getElementById(fieldId));
+    if (fields.some(field => !field || field.value.trim() === '' || !field.checkValidity())) {
+      showPresetStatus('Check the values in Pacing & Rounds, then press and hold again.');
+      return false;
     }
-    if (!form.reportValidity()) return;
 
-    state.quickPresets[editingQuickPresetId] = {
-      ...current,
-      name: name.slice(0, 28),
-      emoji: emoji.slice(0, 8),
-      rounds: Math.max(1, Math.min(15, Math.round(rounds))),
-      work: Math.max(15, Math.min(600, Math.round(work))),
-      rest: Math.max(10, Math.min(300, Math.round(rest))),
-      gap: Number((Math.round(Math.max(1, Math.min(15, gap)) / 0.5) * 0.5).toFixed(1)),
-      rate: Number((Math.round(Math.max(0.8, Math.min(1.8, rate)) / 0.05) * 0.05).toFixed(2))
+    // Commit the current settings card values first, then snapshot those exact
+    // training values into the selected preset.
+    saveConfig();
+    const current = state.config;
+    state.quickPresets[id] = {
+      ...preset,
+      rounds: Math.max(1, Math.min(15, Math.round(Number(current.rounds)))),
+      work: Math.max(15, Math.min(600, Math.round(Number(current.work)))),
+      rest: Math.max(10, Math.min(300, Math.round(Number(current.rest)))),
+      gap: Number((Math.round(Math.max(1, Math.min(15, Number(current.gap))) / 0.5) * 0.5).toFixed(1)),
+      rate: Number((Math.round(Math.max(0.8, Math.min(1.8, Number(current.rate))) / 0.05) * 0.05).toFixed(2))
     };
+
     saveQuickPresets();
     renderQuickPresets();
-    closeQuickPresetEditor();
+    showPresetStatus(`Saved the current Pacing & Rounds settings to ${preset.name}.`);
+    return true;
   }
 
   function clearPresetHold() {
@@ -2719,8 +2540,9 @@
       try { button.setPointerCapture(event.pointerId); } catch (_) {}
       presetHoldTimer = window.setTimeout(() => {
         presetHoldTimer = null;
-        suppressPresetClickFor(button);
-        openQuickPresetEditor(button.dataset.presetId, button);
+        const presetId = button.dataset.presetId;
+        suppressPresetClickFor(presetId);
+        saveCurrentSettingsToPreset(presetId);
       }, 560);
     });
 
@@ -2738,10 +2560,10 @@
     grid.addEventListener('click', event => {
       const button = event.target.closest('.preset-btn');
       if (!button) return;
-      if (button === suppressPresetClickButton && Date.now() < suppressPresetClickUntil) {
+      if (button.dataset.presetId === suppressPresetClickId && Date.now() < suppressPresetClickUntil) {
         event.preventDefault();
         event.stopPropagation();
-        suppressPresetClickButton = null;
+        suppressPresetClickId = null;
         suppressPresetClickUntil = 0;
         if (suppressPresetClickReset !== null) clearTimeout(suppressPresetClickReset);
         suppressPresetClickReset = null;
@@ -2750,28 +2572,13 @@
       applyPreset(button.dataset.presetId);
     });
 
-    grid.addEventListener('contextmenu', event => {
-      const button = event.target.closest('.preset-btn');
-      if (!button) return;
-      event.preventDefault();
-      if (editingQuickPresetId === button.dataset.presetId) return;
-      suppressPresetClickFor(button);
-      openQuickPresetEditor(button.dataset.presetId, button);
-    });
-
+    // Keyboard equivalent: Alt+Enter saves the settings card to the focused preset.
     grid.addEventListener('keydown', event => {
       const button = event.target.closest('.preset-btn');
       if (!button || !(event.altKey && event.key === 'Enter')) return;
       event.preventDefault();
-      openQuickPresetEditor(button.dataset.presetId, button);
-    });
-
-    document.addEventListener('keydown', event => {
-      const modal = document.getElementById('preset-editor-modal');
-      if (event.key === 'Escape' && modal && modal.classList.contains('open')) {
-        event.preventDefault();
-        closeQuickPresetEditor();
-      }
+      suppressPresetClickFor(button.dataset.presetId);
+      saveCurrentSettingsToPreset(button.dataset.presetId);
     });
   }
 
