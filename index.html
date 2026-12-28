@@ -65,12 +65,9 @@
       from { opacity:  0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    /* Expansion is driven by the card's layout transition only.
+       Avoid a second keyframe animation on iOS, which caused a double bounce. */
     .session-card { transform-origin: center; }
-    #view-train.session-mode .session-card { animation: session-expand 480ms var(--motion-spring) both; }
-    @keyframes session-expand {
-      from { opacity: .86; transform: translateY(12px) scale(.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
     .routine-card:hover, .settings-card:hover, .week-strip-card:hover {
       border-color: color-mix(in srgb, var(--coral) 28%, var(--border));
       box-shadow: 0 10px 26px rgba(30, 32, 37, 0.08);
@@ -146,8 +143,18 @@
     .session-card.is-collapsed .combo-text { font-size:1.25rem; }
     .timer-adjustments { margin:0; gap:22px; }
     .timer-adjust-btn { width:58px; height:48px; border-radius:16px; }
-    .timer-adjustments, .ring-wrap, .session-card {
+    .timer-adjustments, .ring-wrap {
       transition: all 420ms var(--motion-spring);
+    }
+    .session-card {
+      transition:
+        flex 420ms var(--motion-spring),
+        min-height 420ms var(--motion-spring),
+        gap 420ms var(--motion-spring),
+        margin 420ms var(--motion-spring),
+        padding 420ms var(--motion-spring),
+        border-color 240ms ease,
+        box-shadow 240ms ease;
     }
     .callout-area {
       /* Keep the callout anchored to the card's lower edge in both sizes.
