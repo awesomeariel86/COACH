@@ -668,6 +668,10 @@
     .preset-btn span { color:var(--ink-muted); font-size:.72rem; }
     .setting-toggle { width:20px; height:20px; accent-color:var(--coral); }
     .data-status { color:var(--ink-muted); font-size:.76rem; line-height:1.5; margin-top:10px; }
+    .data-status:empty {
+      display: none;
+      margin: 0;
+    }
     .danger-zone { border-color:rgba(199,71,58,.28); }
     .file-hidden { display:none; }
 
@@ -1518,6 +1522,7 @@
     }
 
     #view-train .session-card.is-expanded {
+      border-color: color-mix(in srgb, var(--session-phase) 72%, var(--border));
       box-shadow:
         0 14px 36px color-mix(in srgb, var(--coral) 12%, transparent),
         var(--shadow-card);
@@ -1886,7 +1891,7 @@
         box-shadow 240ms ease;
     }
     #view-train .session-card.is-expanded {
-      border-color: color-mix(in srgb, var(--coral) 58%, var(--border));
+      border-color: color-mix(in srgb, var(--session-phase) 58%, var(--border));
       box-shadow:
         0 0 0 2px color-mix(in srgb, var(--coral) 17%, transparent),
         0 10px 30px color-mix(in srgb, var(--coral) 16%, transparent),
@@ -2111,6 +2116,61 @@
       }
     }
 
+
+    /* One shared phase accent for the ring, session outline, callout and
+       in-session Pause/Resume control. Ready/Work use the theme accent;
+       Recovery uses the sage phase color. */
+    #view-train .session-card {
+      --session-phase: var(--coral);
+      --session-phase-soft: var(--coral-soft);
+      border-color: var(--border);
+      box-shadow: none;
+      transition: border-color 240ms ease, box-shadow 240ms ease;
+    }
+    #view-train .session-card.is-rest {
+      --session-phase: var(--sage);
+      --session-phase-soft: var(--sage-soft);
+    }
+    #view-train .session-card.is-expanded {
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--session-phase) 32%, transparent),
+        0 14px 36px color-mix(in srgb, var(--session-phase) 15%, transparent),
+        var(--shadow-card);
+    }
+    #view-train .session-card .callout-area {
+      border-color: color-mix(in srgb, var(--session-phase) 34%, var(--border));
+      background: color-mix(in srgb, var(--session-phase-soft) 72%, var(--surface));
+      box-shadow: 0 5px 18px color-mix(in srgb, var(--session-phase) 9%, transparent);
+      transition:
+        background-color 240ms ease,
+        border-color 240ms ease,
+        box-shadow 240ms ease,
+        padding var(--motion-card),
+        min-height var(--motion-card),
+        flex-basis var(--motion-card),
+        transform var(--motion-card);
+    }
+    #view-train .session-card.is-rest .callout-area {
+      border-color: color-mix(in srgb, var(--sage) 42%, var(--border));
+    }
+    #view-train #btn-main.in-session {
+      background: var(--coral);
+      color: #fff;
+      border: 1px solid transparent;
+      box-shadow: 0 5px 18px color-mix(in srgb, var(--coral) 24%, transparent);
+      transition: background-color 240ms ease, border-color 240ms ease,
+                  box-shadow 240ms ease, color 240ms ease, transform 150ms ease;
+    }
+    #view-train #btn-main.in-session.phase-rest {
+      background: var(--sage);
+      color: #fff;
+      border-color: color-mix(in srgb, var(--sage) 72%, #000);
+      box-shadow: 0 5px 18px color-mix(in srgb, var(--sage) 28%, transparent);
+    }
+    #view-train #btn-main:not(.in-session) {
+      background: var(--coral);
+      color: #fff;
+    }
   </style>
 </head>
 <body class="routine-view-active">
@@ -2385,9 +2445,9 @@
 
   const DEFAULT_QUICK_PRESETS = {
     quick: { name: 'Quick Session', emoji: '⚡', rounds: 3, work: 120, rest: 30, gap: 3, rate: 1.25 },
-    standard: { name: 'Standard', emoji: '🥊', rounds: 3, work: 180, rest: 60, gap: 3.5, rate: 1.25 },
-    conditioning: { name: 'Conditioning', emoji: '🔥', rounds: 5, work: 180, rest: 45, gap: 3, rate: 1.3 },
-    endurance: { name: 'Endurance', emoji: '💪', rounds: 5, work: 300, rest: 60, gap: 4, rate: 1.2 }
+    standard: { name: 'Standard', emoji: '🥊', rounds: 3, work: 180, rest: 60, gap: 3, rate: 1.25 },
+    conditioning: { name: 'Conditioning', emoji: '🔥', rounds: 5, work: 180, rest: 45, gap: 3, rate: 1.25 },
+    endurance: { name: 'Endurance', emoji: '💪', rounds: 5, work: 300, rest: 60, gap: 3, rate: 1.25 }
   };
 
   function normalizeQuickPresetGroup(savedGroup) {
@@ -3057,6 +3117,12 @@
       sessionCard.classList.toggle('is-rest', state.phase === 'REST');
       sessionCard.classList.toggle('is-work', state.phase === 'WORK');
     }
+    const mainButton = document.getElementById('btn-main');
+    if (mainButton) {
+      const inSession = state.phase !== 'READY';
+      mainButton.classList.toggle('in-session', inSession);
+      mainButton.classList.toggle('phase-rest', inSession && state.phase === 'REST');
+    }
 
     if (state.phase === 'WORK') {
       chip.textContent = 'Active Round';
@@ -3514,9 +3580,9 @@
         heading.setAttribute('aria-expanded', String(!isExpanded));
         card.classList.toggle('settings-card-collapsed', isExpanded);
       };
-      heading.addEventListener('click', event => {
-        // The discipline dropdown shares this row; interacting with it must
-        // never collapse the Combinations card.
+      headerContainer.addEventListener('click', event => {
+        // The whole header row, including the far-right arrow area, is the
+        // collapse target. The native discipline selector remains independent.
         if (event.target.closest('select, button, input, a')) return;
         toggle();
       });
