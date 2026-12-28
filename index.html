@@ -1735,41 +1735,7 @@
       <div id="combo-list" class="combo-pills"></div>
     </div>
 
-    <div class="settings-card">
-      <h2>Training & Audio</h2>
-      <div class="setting-row">
-        <div><div class="setting-label">Spoken combo cues</div><div class="setting-desc">Read combinations aloud during work rounds</div></div>
-        <input class="setting-toggle" type="checkbox" id="pref-voice" checked onchange="savePreferences()" />
-      </div>
-      <div class="setting-row">
-        <div><div class="setting-label">Sound effects</div><div class="setting-desc">Bell cues for start, warning, rest and finish</div></div>
-        <input class="setting-toggle" type="checkbox" id="pref-sound" checked onchange="savePreferences()" />
-      </div>
-      <div class="setting-row">
-        <div><div class="setting-label">Haptic feedback</div><div class="setting-desc">Vibrate on supported phones at key moments</div></div>
-        <input class="setting-toggle" type="checkbox" id="pref-haptics" checked onchange="savePreferences()" />
-      </div>
-      <div class="setting-row">
-        <div><div class="setting-label">Keep screen awake</div><div class="setting-desc">Request a wake lock while a routine is running</div></div>
-        <input class="setting-toggle" type="checkbox" id="pref-wakelock" checked onchange="savePreferences()" />
-      </div>
-    </div>
-
-    <div class="settings-card theme-settings-card">
-      <h2>Appearance</h2>
-      <p class="section-subtitle" style="margin-bottom: 14px;">Choose a theme or automatically match your device settings.</p>
-      <div class="setting-row">
-        <div>
-          <div class="setting-label">Color theme</div>
-          <div class="setting-desc">System follows your iPhone, computer, or browser appearance.</div>
-        </div>
-        <select id="theme-mode" class="theme-mode-select" onchange="setThemeMode(this.value)" aria-label="Color theme">
-          <option value="system">System</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-        </select>
-      </div>
-    </div>
+    <!-- Training/audio controls are intentionally always enabled; theme follows the device automatically. -->
 
     <div class="settings-card danger-zone">
       <h2>Data Management</h2>
@@ -1957,7 +1923,7 @@
   let state = {
     running: false,
     phase: 'READY',
-    theme: localStorage.getItem('sc_theme') || 'system',
+    theme: 'system',
     discipline: savedDiscipline,
     comboEditorDiscipline: PRESETS[savedDiscipline] ? savedDiscipline : 'kickboxing',
     combosByDiscipline: initialCombosByDiscipline,
@@ -1972,9 +1938,9 @@
     config: JSON.parse(localStorage.getItem('sc_config')) || {
       rounds: 3, work: 180, rest: 60, gap: 3.5, rate: 1.25
     },
-    preferences: JSON.parse(localStorage.getItem('sc_preferences')) || {
-      voice: true, sound: true, haptics: true, wakeLock: true
-    },
+    // These controls are intentionally no longer user-configurable in the UI.
+    // Keep spoken cues, chimes, haptics and screen wake lock enabled.
+    preferences: { voice: true, sound: true, haptics: true, wakeLock: true },
     stats: {
       streak: savedStats.streak || 0,
       lastDate: savedStats.lastDate || null,
@@ -2212,6 +2178,21 @@
   }
 
   const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  // Best-effort haptics on browsers/devices that implement the Vibration API.
+  // Patterns are short and tied to the same phase transitions as the audio cues.
+  const HAPTIC_PATTERNS = {
+    start: [45],
+    warn: [25, 45, 25],
+    end: [75, 45, 75],
+    finish: [100, 55, 100, 55, 180]
+  };
+
+  function vibrateCue(type = 'start') {
+    if (!state.preferences.haptics || typeof navigator.vibrate !== 'function') return;
+    try { navigator.vibrate(HAPTIC_PATTERNS[type] || HAPTIC_PATTERNS.start); } catch (_) {}
+  }
+
   function playBell(type = 'start') {
     if (!state.preferences.sound) return;
     if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -2303,6 +2284,7 @@
       state.timeLeft = state.config.work;
       state.totalPhaseTime = state.config.work;
       playBell('start');
+      vibrateCue('start');
       triggerNextCombo();
     } else if (state.phase === 'WORK') {
       triggerNextCombo();
@@ -2317,11 +2299,15 @@
 
     state.timerId = setInterval(() => {
       state.timeLeft--;
-      if (state.phase === 'WORK' && state.timeLeft === 10) playBell('warn');
+      if (state.phase === 'WORK' && state.timeLeft === 10) {
+        playBell('warn');
+        vibrateCue('warn');
+      }
 
       if (state.timeLeft <= 0) {
         if (state.phase === 'WORK') {
           playBell('end');
+          if (state.round < state.config.rounds) vibrateCue('end');
           window.speechSynthesis.cancel();
           clearTimeout(state.gapId);
           if (state.round >= state.config.rounds) {
@@ -2338,6 +2324,7 @@
           state.timeLeft = state.config.work;
           state.totalPhaseTime = state.config.work;
           playBell('start');
+          vibrateCue('start');
           triggerNextCombo();
         }
       }
@@ -2346,6 +2333,7 @@
   }
 
   function finishWorkout() {
+    vibrateCue('finish');
     state.running = false;
     state.phase = 'READY';
     state.timeLeft = state.config.work;
@@ -2806,12 +2794,7 @@
   }
 
   function savePreferences() {
-    state.preferences = {
-      voice: document.getElementById('pref-voice').checked,
-      sound: document.getElementById('pref-sound').checked,
-      haptics: document.getElementById('pref-haptics').checked,
-      wakeLock: document.getElementById('pref-wakelock').checked
-    };
+    state.preferences = { voice: true, sound: true, haptics: true, wakeLock: true };
     localStorage.setItem('sc_preferences', JSON.stringify(state.preferences));
   }
 
@@ -2880,11 +2863,8 @@
   }
 
   // Initialize
-  applyTheme(state.theme);
-  document.getElementById('pref-voice').checked = state.preferences.voice !== false;
-  document.getElementById('pref-sound').checked = state.preferences.sound !== false;
-  document.getElementById('pref-haptics').checked = state.preferences.haptics !== false;
-  document.getElementById('pref-wakelock').checked = state.preferences.wakeLock !== false;
+  applyTheme('system');
+  savePreferences(); // migrate any older opt-out values to the always-on defaults
   setSessionCardExpanded(false);
   refreshStreakDisplay();
   document.getElementById('cfg-rounds').value = state.config.rounds;
