@@ -4,7 +4,7 @@
   <!--
     COACH — Strike Caller
     Single-file application map:
-      CSS 01–10  Design tokens, components, responsive layouts and motion
+      CSS 01–11  Design tokens, components, responsive layouts, motion and shared actions
       HTML       Training view, Customize view and completion modal
       JS 01–14   Utilities, defaults, state, workout engine, editors and data
 
@@ -65,6 +65,10 @@
       --session-motion-ease: cubic-bezier(.22, .61, .36, 1);
       --session-motion: var(--session-motion-duration) var(--session-motion-ease);
       --settings-fold-duration: 260ms;
+
+      /* Shared ring size limits; viewport-based constraints remain responsive. */
+      --ring-collapsed-max: 200px;
+      --ring-expanded-max: 400px;
     }
 
     /* =====================================================================
@@ -173,7 +177,7 @@
       .routine-card p { font-size:clamp(.58rem, 2.5vw, .66rem); }
       .session-card { padding:16px 14px; }
       .timer-adjustments { gap:10px; }
-      .session-card.is-collapsed .ring-wrap { width: min(48vw, 184px); height:min(48vw, 184px); }
+      .session-card.is-collapsed .ring-wrap { width: min(48vw, var(--ring-collapsed-max)); height: min(48vw, var(--ring-collapsed-max)); }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior:auto !important; }
@@ -253,13 +257,13 @@
       padding: 7px 14px;
       border-radius: var(--radius-pill);
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: color 220ms ease;
     }
 
     .nav-pill.active {
-      background: var(--surface);
+      background: transparent;
       color: var(--ink);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      box-shadow: none;
     }
 
     .main-nav {
@@ -410,8 +414,8 @@
     /* Circular Progress Timer */
     .ring-wrap {
       position: relative;
-      width: 184px;
-      height: 184px;
+      width: var(--ring-collapsed-max);
+      height: var(--ring-collapsed-max);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -508,16 +512,11 @@
 
     .btn-main {
       flex: 1;
-      background: var(--coral);
-      color: #FFFFFF;
-      border: none;
       border-radius: var(--radius-pill);
       padding: 17px 24px;
       font-size: 1.02rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: var(--shadow-float);
-      transition: transform 0.15s ease, opacity 0.15s ease, background 0.25s ease;
     }
 
     .btn-main:active { transform: scale(0.97); }
@@ -562,7 +561,6 @@
       border:1px solid var(--border); background:var(--surface-soft); color:var(--ink);
       border-radius:13px; padding:11px 13px; font-size:.82rem; font-weight:800; cursor:pointer;
     }
-    .settings-action-btn.primary { background:var(--coral); border-color:var(--coral); color:white; }
     .settings-action-btn.danger { color:#C7473A; border-color:rgba(199,71,58,.35); background:rgba(199,71,58,.07); }
     .preset-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
     .preset-btn { text-align:left; padding:12px; border:1px solid var(--border); border-radius:14px; background:var(--surface-soft); color:var(--ink); cursor:pointer; }
@@ -712,9 +710,6 @@
     }
 
     .combo-input-group button {
-      background: var(--coral);
-      color: #fff;
-      border: none;
       border-radius: var(--radius-pill);
       padding: 0 18px;
       font-weight: 700;
@@ -884,7 +879,7 @@
       position: relative;
       flex: 0 0 auto;
       aspect-ratio: 1 / 1;
-      width: clamp(148px, 48vw, 184px);
+      width: clamp(148px, 48vw, var(--ring-collapsed-max));
       height: auto;
       margin: 0 0 16px;
       align-self: center;
@@ -922,7 +917,7 @@
     }
     #view-train.session-mode .ring-wrap,
     #view-train .session-card.is-expanded .ring-wrap {
-      width: min( min(68vw, 300px), 34dvh );
+      width: min(68vw, 34dvh, var(--ring-expanded-max));
       height: auto;
       margin: 0;
     }
@@ -931,23 +926,23 @@
       font-size: clamp(2.5rem, 11vw, 3.7rem);
     }
     #view-train .session-card.is-collapsed .ring-wrap {
-      width: clamp(148px, 48vw, 184px);
+      width: clamp(148px, 48vw, var(--ring-collapsed-max));
       height: auto;
     }
     @media (max-width: 380px) {
       #view-train .session-card.is-collapsed .ring-wrap {
-        width: min(48vw, 176px);
+        width: min(48vw, var(--ring-collapsed-max));
       }
       #view-train.session-mode .ring-wrap,
       #view-train .session-card.is-expanded .ring-wrap {
-        width: min(76vw, 30dvh, 280px);
+        width: min(76vw, 30dvh, var(--ring-expanded-max));
       }
       #view-train .timer-text { font-size: clamp(2rem, 9vw, 2.5rem); }
     }
     @media (max-height: 700px) {
       #view-train.session-mode .ring-wrap,
       #view-train .session-card.is-expanded .ring-wrap {
-        width: min(58vw, 28dvh, 250px);
+        width: min(58vw, 28dvh, var(--ring-expanded-max));
       }
     }
 
@@ -1033,7 +1028,7 @@
         font-size: clamp(.64rem, 2.8vw, .74rem);
       }
       #view-train .session-card.is-collapsed .ring-wrap {
-        width: min(48vw, 184px);
+        width: min(48vw, var(--ring-collapsed-max));
         height: auto;
         aspect-ratio: 1 / 1;
         max-width: 100%;
@@ -1101,7 +1096,7 @@
       }
       #view-train.session-mode .ring-wrap,
       #view-train .session-card.is-expanded .ring-wrap {
-        width: min(68vw, 34dvh, 300px);
+        width: min(68vw, 34dvh, var(--ring-expanded-max));
         height: auto;
         aspect-ratio: 1 / 1;
         margin: 0;
@@ -1145,11 +1140,11 @@
       .main-nav { margin-bottom: 10px; }
       #view-train .routine-grid { margin-bottom: 10px; }
       #view-train .session-card.is-collapsed .ring-wrap {
-        width: min(46vw, 176px);
+        width: min(46vw, var(--ring-collapsed-max));
       }
       #view-train.session-mode .ring-wrap,
       #view-train .session-card.is-expanded .ring-wrap {
-        width: min(62vw, 28dvh, 250px);
+        width: min(62vw, 28dvh, var(--ring-expanded-max));
       }
       #view-train .callout-area,
       #view-train.session-mode .callout-area {
@@ -1452,13 +1447,13 @@
       position: relative;
       flex: 0 0 auto;
       align-self: center;
-      width: clamp(148px, 48vw, 184px);
+      width: clamp(148px, 48vw, var(--ring-collapsed-max));
       height: auto;
       aspect-ratio: 1 / 1;
       margin: 0;
       }
     #view-train .session-card.is-expanded .ring-wrap {
-      width: min(min(68vw, 300px), 34dvh);
+      width: min(68vw, 34dvh, var(--ring-expanded-max));
     }
 
     #view-train .session-card .timer-text {
@@ -1553,7 +1548,7 @@
         padding: clamp(12px, 3.5vw, 18px);
       }
       #view-train .session-card.is-expanded .ring-wrap {
-        width: min(68vw, 34dvh, 300px);
+        width: min(68vw, 34dvh, var(--ring-expanded-max));
       }
       #view-train .session-card.is-expanded .timer-text {
         font-size: clamp(2.1rem, 10vw, 3.1rem);
@@ -1565,10 +1560,10 @@
 
     @media (max-width: 600px) and (max-height: 720px) {
       #view-train .session-card.is-expanded .ring-wrap {
-        width: min(62vw, 28dvh, 250px);
+        width: min(62vw, 28dvh, var(--ring-expanded-max));
       }
       #view-train .session-card.is-collapsed .ring-wrap {
-        width: min(46vw, 176px);
+        width: min(46vw, var(--ring-collapsed-max));
       }
       #view-train .session-card .callout-area {
         min-height: 58px;
@@ -1898,23 +1893,73 @@
     #view-train .session-card.is-rest .callout-area {
       border-color: color-mix(in srgb, var(--sage) 42%, var(--border));
     }
-    #view-train #btn-main.in-session {
-      background: var(--coral);
-      color: #fff;
-      border: 1px solid transparent;
-      box-shadow: 0 5px 18px color-mix(in srgb, var(--coral) 24%, transparent);
-      transition: background-color 240ms ease, border-color 240ms ease,
-                  box-shadow 240ms ease, color 240ms ease, transform 150ms ease;
-    }
+    /* The active workout button inherits the shared accent-action treatment.
+       Recovery switches that same treatment to the recovery phase color. */
     #view-train #btn-main.in-session.phase-rest {
-      background: var(--sage);
-      color: #fff;
-      border-color: color-mix(in srgb, var(--sage) 72%, #000);
-      box-shadow: 0 5px 18px color-mix(in srgb, var(--sage) 28%, transparent);
+      --action-color: var(--sage);
+      --action-surface: var(--sage-soft);
     }
-    #view-train #btn-main:not(.in-session) {
-      background: var(--coral);
-      color: #fff;
+
+
+    /* =====================================================================
+       11. Shared accent actions and sliding navigation
+       ===================================================================== */
+    /* All positive/primary actions use the same tinted, outlined treatment
+       as the destructive action button, but draw from the active theme accent.
+       Keep component-specific sizing and corner radii in their own sections. */
+    .accent-action {
+      --action-color: var(--coral);
+      --action-surface: var(--coral-soft);
+      color: var(--action-color);
+      background: var(--action-surface);
+      border: 1px solid color-mix(in srgb, var(--action-color) 38%, transparent);
+      box-shadow: none;
+      transition:
+        color 220ms ease,
+        background-color 220ms ease,
+        border-color 220ms ease,
+        box-shadow 220ms ease,
+        transform 150ms ease;
+    }
+    .accent-action:hover {
+      background: color-mix(in srgb, var(--action-color) 10%, var(--surface));
+      border-color: color-mix(in srgb, var(--action-color) 52%, transparent);
+    }
+    .accent-action:focus-visible {
+      outline-color: color-mix(in srgb, var(--action-color) 55%, transparent);
+    }
+
+    /* One moving selection surface replaces per-tab background fades. */
+    .nav-pills {
+      position: relative;
+      isolation: isolate;
+    }
+    .nav-pills::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc((100% - 12px) / 2);
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      transform: translateX(0);
+      transition: transform var(--motion-smooth) var(--motion-spring);
+      pointer-events: none;
+    }
+    .nav-pills[data-active="setup"]::before {
+      transform: translateX(calc(100% + 4px));
+    }
+    .nav-pill {
+      position: relative;
+      z-index: 1;
+      background: transparent;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nav-pills::before { transition: none; }
     }
   </style>
 </head>
@@ -1922,7 +1967,7 @@
 
 <div class="app-shell">
   <nav class="main-nav" aria-label="Main navigation">
-    <div class="nav-pills">
+    <div class="nav-pills" data-active="train">
       <button class="nav-pill active" id="tab-train" onclick="switchView('train')">Training</button>
       <button class="nav-pill" id="tab-setup" onclick="switchView('setup')">Customize</button>
     </div>
@@ -1967,7 +2012,7 @@
 
       <div class="timer-center-slot">
         <div class="ring-wrap">
-          <svg class="ring-svg" width="184" height="184" viewBox="0 0 184 184">
+          <svg class="ring-svg" width="200" height="200" viewBox="0 0 184 184">
             <circle class="ring-bg" cx="92" cy="92" r="77" />
             <circle id="ring-progress" class="ring-progress" cx="92" cy="92" r="77" />
           </svg>
@@ -1985,14 +2030,14 @@
 
       <div id="callout-area" class="callout-area">
         <div id="combo-text" class="combo-text">Tap Start Training</div>
-        <div id="combo-hint" class="combo-hint">Fast voice cues · 3.5s execution gap</div>
+        <div id="combo-hint" class="combo-hint">Fast voice cues · 2s execution gap</div>
       </div>
     </div>
 
     <!-- Primary workout actions. -->
     <div class="action-bar">
       <button class="btn-circle" title="Reset" onclick="resetWorkout()">↺</button>
-      <button id="btn-main" class="btn-main" onclick="toggleWorkout()">Start Training</button>
+      <button id="btn-main" class="btn-main accent-action" onclick="toggleWorkout()">Start Training</button>
       <button class="btn-circle" title="Next Combo" onclick="triggerNextCombo()">➤</button>
     </div>
     
@@ -2055,18 +2100,18 @@
         </div>
         <div class="setting-stepper">
           <button class="stepper-btn" type="button" aria-label="Decrease execution gap" onclick="stepSetting('cfg-gap', -1)">−</button>
-          <input type="number" id="cfg-gap" value="3.5" step="0.5" min="1" max="15" onchange="saveConfig()" />
+          <input type="number" id="cfg-gap" value="2" step="0.5" min="1" max="15" onchange="saveConfig()" />
           <button class="stepper-btn" type="button" aria-label="Increase execution gap" onclick="stepSetting('cfg-gap', 1)">+</button>
         </div>
       </div>
       <div class="setting-row">
         <div>
           <div class="setting-label">Voice Speed</div>
-          <div class="setting-desc">1.25x brisk burst</div>
+          <div class="setting-desc">1.4× recommended</div>
         </div>
         <div class="setting-stepper">
           <button class="stepper-btn" type="button" aria-label="Decrease voice speed" onclick="stepSetting('cfg-rate', -1)">−</button>
-          <input type="number" id="cfg-rate" value="1.25" step="0.05" min="0.8" max="1.8" onchange="saveConfig()" />
+          <input type="number" id="cfg-rate" value="1.4" step="0.05" min="0.8" max="1.8" onchange="saveConfig()" />
           <button class="stepper-btn" type="button" aria-label="Increase voice speed" onclick="stepSetting('cfg-rate', 1)">+</button>
         </div>
       </div>
@@ -2082,7 +2127,7 @@
       </div>
       <div class="combo-input-group">
         <input type="text" id="new-combo-input" placeholder="Add combo (e.g., 1, 2, 3, Low Kick)" onkeydown="if(event.key==='Enter') addCombo()" />
-        <button onclick="addCombo()">Add</button>
+        <button class="accent-action" onclick="addCombo()">Add</button>
       </div>
       <div id="combo-list" class="combo-pills"></div>
     </div>
@@ -2092,10 +2137,11 @@
       <h2>Data Management</h2>
       <p class="settings-section-note">Your training history and preferences are stored locally in this browser. Export a backup before clearing browser data or moving to another device. Backup includes settings, combinations and recorded activity.</p>
       <div class="settings-actions">
-        <button class="settings-action-btn primary" onclick="exportAppData()">Export Backup</button>
+        <button class="settings-action-btn primary accent-action" onclick="exportAppData()">Export Backup</button>
         <button class="settings-action-btn" onclick="document.getElementById('import-data-file').click()">Import Backup</button>
         <input class="file-hidden" type="file" id="import-data-file" accept="application/json,.json" onchange="importAppData(event)" />
       </div>
+      <h2></h2>
       <h2>Delete All Data</h2>
       <div class="settings-actions">
         <p class="settings-section-note">Permanently erase all data saved. This cannot be undone.<br>Export a backup first if you may want your data later.</p>
@@ -2128,7 +2174,7 @@
     </div>
 
     <div class="lifetime-note" id="sum-lifetime">Total lifetime rounds: 3</div>
-    <button class="btn-main" style="width: 100%;" onclick="closeSummary()">Done</button>
+    <button class="btn-main accent-action" style="width: 100%;" onclick="closeSummary()">Done</button>
   </div>
 </div>
 
@@ -2227,10 +2273,10 @@
   };
 
   const DEFAULT_QUICK_PRESETS = {
-    quick: { name: 'Quick Session', emoji: '⚡', rounds: 3, work: 120, rest: 30, gap: 3, rate: 1.25 },
-    standard: { name: 'Standard', emoji: '🥊', rounds: 3, work: 180, rest: 60, gap: 3, rate: 1.25 },
-    conditioning: { name: 'Conditioning', emoji: '🔥', rounds: 5, work: 180, rest: 45, gap: 3, rate: 1.25 },
-    endurance: { name: 'Endurance', emoji: '💪', rounds: 5, work: 300, rest: 60, gap: 3, rate: 1.25 }
+    quick: { name: 'Quick', emoji: '⚡', rounds: 3, work: 120, rest: 30, gap: 2, rate: 1.4 },
+    standard: { name: 'Standard', emoji: '🥊', rounds: 3, work: 180, rest: 60, gap: 2, rate: 1.4 },
+    conditioning: { name: 'Condition', emoji: '🔥', rounds: 5, work: 180, rest: 45, gap: 2, rate: 1.4 },
+    endurance: { name: 'Endurance', emoji: '💪', rounds: 5, work: 300, rest: 60, gap: 2, rate: 1.4 }
   };
 
   /* =====================================================================
@@ -2301,7 +2347,7 @@
       : null;
   }
 
-  const DEFAULT_TRAINING_CONFIG = { rounds: 3, work: 180, rest: 60, gap: 3.5, rate: 1.25 };
+  const DEFAULT_TRAINING_CONFIG = { rounds: 3, work: 180, rest: 60, gap: 2, rate: 1.4 };
 
   function normalizeTrainingConfig(value) {
     const source = value && typeof value === 'object' ? value : {};
@@ -2648,7 +2694,7 @@
     area.classList.add('speaking');
 
     const utter = new SpeechSynthesisUtterance(text);
-    utter.rate = parseFloat(state.config.rate) || 1.25;
+    utter.rate = parseFloat(state.config.rate) || DEFAULT_TRAINING_CONFIG.rate;
     utter.pitch = 1.02;
 
     utter.onend = () => {
@@ -2839,6 +2885,7 @@
   function switchView(viewName) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-pills').forEach(nav => { nav.dataset.active = viewName; });
     document.getElementById(`view-${viewName}`).classList.add('active');
     document.getElementById(`tab-${viewName}`).classList.add('active');
 
