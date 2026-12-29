@@ -1310,7 +1310,7 @@
         drop-shadow(0 0 2px color-mix(in srgb, var(--coral) 82%, transparent))
         drop-shadow(0 0 8px color-mix(in srgb, var(--coral) 48%, transparent));
       transition:
-        stroke-dashoffset 850ms cubic-bezier(.22, .8, .25, 1),
+        stroke-dashoffset 1s linear,
         stroke var(--motion-glow),
         filter var(--motion-glow);
     }
@@ -2078,7 +2078,7 @@
         </div>
         <div class="setting-stepper">
           <button class="stepper-btn" type="button" aria-label="Decrease work duration" onclick="stepSetting('cfg-work', -1)">−</button>
-          <input type="number" id="cfg-work" value="180" min="15" max="600" onchange="saveConfig()" />
+          <input type="number" id="cfg-work" value="180" step="5" min="15" max="600" onchange="saveConfig()" />
           <button class="stepper-btn" type="button" aria-label="Increase work duration" onclick="stepSetting('cfg-work', 1)">+</button>
         </div>
       </div>
@@ -2089,7 +2089,7 @@
         </div>
         <div class="setting-stepper">
           <button class="stepper-btn" type="button" aria-label="Decrease rest duration" onclick="stepSetting('cfg-rest', -1)">−</button>
-          <input type="number" id="cfg-rest" value="60" min="10" max="300" onchange="saveConfig()" />
+          <input type="number" id="cfg-rest" value="60" step="5" min="10" max="300" onchange="saveConfig()" />
           <button class="stepper-btn" type="button" aria-label="Increase rest duration" onclick="stepSetting('cfg-rest', 1)">+</button>
         </div>
       </div>
@@ -2100,7 +2100,7 @@
         </div>
         <div class="setting-stepper">
           <button class="stepper-btn" type="button" aria-label="Decrease execution gap" onclick="stepSetting('cfg-gap', -1)">−</button>
-          <input type="number" id="cfg-gap" value="2" step="0.5" min="1" max="15" onchange="saveConfig()" />
+          <input type="number" id="cfg-gap" value="2" step="0.1" min="0.5" max="10" onchange="saveConfig()" />
           <button class="stepper-btn" type="button" aria-label="Increase execution gap" onclick="stepSetting('cfg-gap', 1)">+</button>
         </div>
       </div>
@@ -2111,7 +2111,7 @@
         </div>
         <div class="setting-stepper">
           <button class="stepper-btn" type="button" aria-label="Decrease voice speed" onclick="stepSetting('cfg-rate', -1)">−</button>
-          <input type="number" id="cfg-rate" value="1.4" step="0.05" min="0.8" max="1.8" onchange="saveConfig()" />
+          <input type="number" id="cfg-rate" value="1.4" step="0.05" min="0.8" max="2.2" onchange="saveConfig()" />
           <button class="stepper-btn" type="button" aria-label="Increase voice speed" onclick="stepSetting('cfg-rate', 1)">+</button>
         </div>
       </div>
@@ -2144,7 +2144,7 @@
       <h2></h2>
       <h2>Delete All Data</h2>
       <div class="settings-actions">
-        <p class="settings-section-note">Permanently erase all data saved. This cannot be undone.<br>Export a backup first if you may want your data later.</p>
+        <p class="settings-section-note">Permanently erase all data saved. This cannot be undone. Export a backup first if you may want your data later.</p>
         <button class="settings-action-btn danger" onclick="deleteAllAppData()">Delete All Data</button>
         </div>
     </div>
