@@ -4,9 +4,9 @@
   <!--
     COACH — Strike Caller
     Single-file application map:
-      CSS 01–11  Design tokens, components, responsive layouts, motion and shared actions
+      CSS 01–11e Design tokens, components, responsive layouts and shared motion systems
       HTML       Training view, Customize view and completion modal
-      JS 01–14   Utilities, defaults, state, workout engine, editors and data
+      JS 01–14   Utilities, defaults, state, shared motion helpers, deadline timer, editors and data
 
     Editing guide:
       - Change colors, typography and shared sizing in the :root tokens.
@@ -52,7 +52,6 @@
       --radius-lg: 18px;
       --radius-pill: 999px;
       --shadow-card: 0 8px 24px rgba(30, 32, 37, 0.05);
-      --shadow-float: 0 12px 32px rgba(255, 122, 104, 0.28);
       --shadow-paused: 0 10px 24px rgba(30, 32, 37, 0.2);
       --overlay-bg: rgba(30, 32, 37, 0.45);
 
@@ -61,10 +60,13 @@
       --motion-spring: cubic-bezier(.22, 1, .36, 1);
       --motion-card: 560ms cubic-bezier(.2, .78, .22, 1);
       --motion-glow: 420ms ease;
+      --motion-value-change: 320ms;
       --session-motion-duration: 480ms;
       --session-motion-ease: cubic-bezier(.22, .61, .36, 1);
       --session-motion: var(--session-motion-duration) var(--session-motion-ease);
       --settings-fold-duration: 260ms;
+      --edge-shimmer-duration: 8.5s;
+      --edge-shimmer-width: 1px;
 
       /* Shared ring size limits; viewport-based constraints remain responsive. */
       --ring-collapsed-max: 200px;
@@ -94,12 +96,14 @@
     }
     button { touch-action: manipulation; }
     button:active { transform: scale(.95); }
-    .view.active { animation: view-enter 420ms var(--motion-spring) both; }
+    .view.active {
+      display: flex;
+      animation: view-enter 420ms var(--motion-spring) both;
+    }
     @keyframes view-enter {
       from { opacity:  0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .session-card { transform-origin: center; }
     .routine-card:hover,
     .settings-card:hover {
       border-color: color-mix(in srgb, var(--coral) 28%, var(--border));
@@ -138,28 +142,6 @@
     .session-card:focus-visible {
       outline:3px solid color-mix(in srgb, var(--coral) 55%, transparent);
       outline-offset:4px;
-    }
-    .callout-area {
-      /* Keep the callout anchored to the card's lower edge in both sizes.
-         This avoids the old jump caused by animating margin-top:auto to 0. */
-      flex: 0 0 auto;
-      margin-top: auto;
-      min-height: 76px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      transition: padding 420ms var(--motion-spring), min-height 420ms var(--motion-spring),
-                  background-color 240ms ease, border-color 240ms ease,
-                  box-shadow 240ms ease, transform 420ms var(--motion-spring);
-      transform: translateY(0);
-    }
-    .callout-area.speaking {
-      box-shadow: 0 8px 22px color-mix(in srgb, var(--coral) 14%, transparent);
-      transform: translateY(-2px);
-    }
-    .combo-text, .combo-hint {
-      transition: font-size 420ms var(--motion-spring), color 220ms ease,
-                  opacity 180ms ease, transform 240ms var(--motion-spring);
     }
     .callout-area.cue-change .combo-text {
       animation: cue-arrive 360ms var(--motion-spring) both;
@@ -202,7 +184,6 @@
       --amber-soft: rgba(10, 89, 220, 0.18);
 
       --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
-      --shadow-float: 0 12px 32px rgba(0, 133, 151, 0.28);
       --shadow-paused: 0 10px 24px rgba(0, 0, 0, 0.45);
       --overlay-bg: rgba(0, 0, 0, 0.65);
     }
@@ -241,6 +222,8 @@
        ===================================================================== */
 
     .nav-pills {
+      position: relative;
+      isolation: isolate;
       display: flex;
       background: var(--surface-soft);
       padding: 4px;
@@ -249,6 +232,8 @@
     }
 
     .nav-pill {
+      position: relative;
+      z-index: 1;
       border: none;
       background: transparent;
       color: var(--ink-muted);
@@ -277,7 +262,6 @@
     .main-nav .nav-pill { flex: 1; }
 
     .view { display: none; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
-    .view.active { display: flex; }
 
     .streak-pill {
       display: inline-flex;
@@ -298,9 +282,24 @@
     .top-meta-row {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       margin-bottom: 12px;
       gap: 12px;
+    }
+
+    .section-heading-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .section-heading-subtitle {
+      color: var(--ink-muted);
+      font-size: .76rem;
+      font-weight: 600;
+      line-height: 1.25;
     }
 
     .section-title {
@@ -314,6 +313,7 @@
       font-weight: 600;
       color: var(--ink-muted);
     }
+    .section-subtitle--spaced { margin-bottom: 18px; }
 
     /* Bend Routine Cards */
     .routine-grid {
@@ -356,6 +356,9 @@
       flex: 0 0 auto;
       transition: background 0.25s ease, color 0.25s ease;
     }
+    .routine-icon--kickboxing { background: var(--coral-soft); color: var(--coral); }
+    .routine-icon--boxing { background: var(--sky-soft); color: var(--sky); }
+    .routine-icon--muaythai { background: var(--sage-soft); color: var(--sage); }
 
     .routine-card h3 {
       font-size: clamp(0.72rem, 2.8vw, 0.96rem);
@@ -408,7 +411,8 @@
       transition: background 0.25s ease, color 0.25s ease;
     }
 
-    .phase-chip.work { background: var(--coral-soft); color: var(--coral); }
+    .phase-chip.work,
+    .phase-chip.starting { background: var(--coral-soft); color: var(--coral); }
     .phase-chip.rest { background: var(--sage-soft); color: var(--sage); }
 
     /* Circular Progress Timer */
@@ -464,27 +468,40 @@
     }
 
     .round-sub {
-      font-size: 0.82rem;
+      font-size: 0.9rem;
       font-weight: 700;
       color: var(--ink-muted);
       margin-top: 5px;
     }
 
     .callout-area {
+      /* Shared callout geometry and layout; phase styling is defined in Section 10. */
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      flex: 0 0 auto;
       width: 100%;
+      min-height: 76px;
+      margin-top: auto;
+      padding: 16px 14px;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 16px 14px;
-      margin-top: auto;
-      transition: padding 420ms var(--motion-spring), min-height 420ms var(--motion-spring),
-                  background-color 240ms ease, border-color 240ms ease,
-                  box-shadow 240ms ease, transform 420ms var(--motion-spring);
+      transform: translateY(0);
+      transition:
+        padding 420ms var(--motion-spring),
+        min-height 420ms var(--motion-spring),
+        background-color 240ms ease,
+        border-color 240ms ease,
+        box-shadow 240ms ease,
+        transform 420ms var(--motion-spring);
     }
 
     .callout-area.speaking {
       background: var(--coral-soft);
       border-color: var(--coral);
+      box-shadow: 0 8px 22px color-mix(in srgb, var(--coral) 14%, transparent);
+      transform: translateY(-2px);
     }
 
     .combo-text {
@@ -493,12 +510,11 @@
       line-height: 1.25;
       color: var(--ink);
       margin-bottom: 4px;
-    }
-
-    .combo-hint {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--ink-muted);
+      transition:
+        font-size 420ms var(--motion-spring),
+        color 220ms ease,
+        opacity 180ms ease,
+        transform 240ms var(--motion-spring);
     }
 
     /* Bottom Action Buttons */
@@ -563,7 +579,22 @@
     }
     .settings-action-btn.danger { color:#C7473A; border-color:rgba(199,71,58,.35); background:rgba(199,71,58,.07); }
     .preset-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
-    .preset-btn { text-align:left; padding:12px; border:1px solid var(--border); border-radius:14px; background:var(--surface-soft); color:var(--ink); cursor:pointer; }
+    .preset-btn {
+      min-width: 0;
+      min-height: 68px;
+      padding: 12px;
+      overflow-wrap: anywhere;
+      text-align: left;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
     .preset-btn strong { display:block; font-size:.86rem; margin-bottom:4px; }
     .preset-btn span { color:var(--ink-muted); font-size:.72rem; }
     .data-status { color:var(--ink-muted); font-size:.76rem; line-height:1.5; margin-top:10px; }
@@ -592,6 +623,7 @@
       font-weight: 800;
       margin-bottom: 16px;
     }
+    .settings-card h2.settings-card-title { margin-bottom: 4px; }
 
     .setting-row {
       display: flex;
@@ -767,6 +799,8 @@
     /* =====================================================================
        06. Completion summary modal
        ===================================================================== */
+    .summary-done-button { width: 100%; }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -877,17 +911,17 @@
     }
     #view-train .ring-wrap {
       position: relative;
+      isolation: isolate;
       flex: 0 0 auto;
       aspect-ratio: 1 / 1;
       width: clamp(148px, 48vw, var(--ring-collapsed-max));
       height: auto;
       margin: 0 0 16px;
       align-self: center;
-      transition: width 420ms var(--motion-spring), height 420ms var(--motion-spring),
-                  margin 420ms var(--motion-spring);
     }
     #view-train .ring-svg {
       position: absolute;
+      z-index: 1;
       inset: 0;
       display: block;
       width: 100%;
@@ -899,6 +933,7 @@
     #view-train .ring-svg circle { transform: none !important; }
     #view-train .ring-inner {
       position: absolute;
+      z-index: 2;
       inset: 0;
       display: flex;
       align-items: center;
@@ -912,7 +947,7 @@
       letter-spacing: -0.055em;
     }
     #view-train .round-sub {
-      font-size: clamp(.7rem, 3.2vw, .82rem);
+      font-size: clamp(.76rem, 3.4vw, .9rem);
       white-space: nowrap;
     }
     #view-train.session-mode .ring-wrap,
@@ -1046,11 +1081,6 @@
         height: 100%;
         overflow: visible;
       }
-      #view-train .ring-progress {
-        stroke-width: 8;
-        stroke-linecap: round;
-        transition: stroke-dashoffset .5s linear, stroke .3s ease;
-      }
       #view-train .timer-adjustments {
         flex: 0 0 auto;
         gap: clamp(10px, 4vw, 20px);
@@ -1082,13 +1112,6 @@
         word-break: normal;
         hyphens: auto;
       }
-      #view-train .combo-hint {
-        max-width: 100%;
-        font-size: clamp(.66rem, 3vw, .78rem);
-        line-height: 1.3;
-        overflow-wrap: anywhere;
-      }
-
       #view-train.session-mode .session-card,
       #view-train .session-card.is-expanded {
         gap: clamp(8px, 2vh, 16px);
@@ -1165,7 +1188,6 @@
       .routine-card h3 { font-size: .64rem; }
       .routine-card p { font-size: .54rem; }
       #view-train .combo-text { font-size: clamp(.98rem, 5vw, 1.15rem); }
-      #view-train .combo-hint { font-size: .62rem; }
     }
 
   
@@ -1173,6 +1195,7 @@
     @media (max-width: 600px) {
       #view-train .ring-progress {
         stroke-width: 11 !important;
+        stroke-linecap: round;
         filter: drop-shadow(0 0 3px color-mix(in srgb, var(--coral) 75%, transparent))
                 drop-shadow(0 0 8px color-mix(in srgb, var(--coral) 48%, transparent));
         transition: stroke-dashoffset 1s cubic-bezier(.22,.8,.25,1), stroke .3s ease,
@@ -1273,12 +1296,6 @@
       #view-train .action-bar { margin-bottom: 6px; }
     }
 
-    /* Soft ambient light behind the SVG, with a brighter edge on the progress
-       stroke. The rest phase automatically changes the glow to the rest color. */
-    #view-train .ring-wrap {
-      isolation: isolate;
-    }
-
     #view-train .ring-wrap::before {
       content: "";
       position: absolute;
@@ -1295,14 +1312,7 @@
       filter: blur(14px);
       opacity: .72;
       transform: scale(.94);
-    }
-
-    #view-train .ring-svg {
-      z-index: 1;
-    }
-
-    #view-train .ring-inner {
-      z-index: 2;
+      transition: opacity 240ms ease, background 240ms ease;
     }
 
     #view-train .ring-progress {
@@ -1340,16 +1350,6 @@
     /* =====================================================================
        08. Presets, collapsible settings and interaction polish
        ===================================================================== */
-    /* Quick presets: tap to apply, hold to save the current settings. */
-    .preset-btn {
-      min-width: 0;
-      min-height: 68px;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-      touch-action: manipulation;
-      overflow-wrap: anywhere;
-    }
     .preset-btn strong,
     .preset-btn span { overflow-wrap: anywhere; }
     .preset-btn:focus-visible {
@@ -1357,7 +1357,11 @@
       outline-offset: 3px;
     }
     #preset-status { min-height: 1.2em; }
-    .settings-card-toggle { cursor: pointer; }
+    .settings-card-toggle {
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
     .settings-card-collapsed > .settings-card-toggle { margin-bottom: 0 !important; }
     /* Subtle direction cue for the existing collapsible settings headings. */
     #view-setup .settings-card-toggle {
@@ -1395,19 +1399,11 @@
        close. The card now uses one calm easing curve in both directions.
        ------------------------------------------------------------------ */
 
-    /* Do not run a second entrance animation on top of the layout morph. */
-    #view-train .session-card,
-    #view-train.session-mode .session-card {
+    /* The session card's single transition list is defined in Section 10. */
+    #view-train .session-card {
       animation: none !important;
       transform: none;
       transform-origin: center;
-      transition:
-        padding var(--session-motion),
-        margin var(--session-motion),
-        gap var(--session-motion),
-        border-radius 240ms ease,
-        background-color 240ms ease,
-        box-shadow 240ms ease;
     }
 
     /* Keep the card's vertical structure stable in both states. The center
@@ -1474,7 +1470,9 @@
       height: 0;
       max-height: 0;
       margin: 0;
-      overflow: hidden;
+      overflow: visible;
+      padding: 0;
+      box-sizing: border-box;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
@@ -1498,12 +1496,6 @@
       transition-delay: 0s;
     }
 
-    #view-train .session-card .callout-area {
-      flex: 0 1 auto;
-      margin-top: auto;
-      min-height: 76px;
-      padding: 10px 14px;
-      }
     #view-train .session-card.is-expanded .callout-area {
       padding: clamp(18px, 4vh, 30px) 16px;
     }
@@ -1519,25 +1511,12 @@
        the card's size change. */
     #view-train .top-meta-row,
     #view-train .routine-grid {
+      box-sizing: border-box;
       height: auto;
       max-height: none;
       overflow: hidden;
-    }
-    #view-train.session-mode .top-meta-row,
-    #view-train.session-mode .routine-grid {
-      height: 0;
-      max-height: none;
-      transition:
-        height var(--session-motion),
-        margin var(--session-motion),
-        padding var(--session-motion),
-        transform var(--session-motion),
-        opacity 300ms ease;
-    }
-
-    /* Preserve the soft timer halo while avoiding a second size transform. */
-    #view-train .ring-wrap::before {
-      transition: opacity 240ms ease, background 240ms ease;
+      transition: none;
+      will-change: height, opacity, transform;
     }
 
     @media (max-width: 600px) {
@@ -1555,18 +1534,6 @@
       }
       #view-train .session-card.is-expanded .callout-area {
         padding: clamp(10px, 3vw, 16px);
-      }
-    }
-
-    @media (max-width: 600px) and (max-height: 720px) {
-      #view-train .session-card.is-expanded .ring-wrap {
-        width: min(62vw, 28dvh, var(--ring-expanded-max));
-      }
-      #view-train .session-card.is-collapsed .ring-wrap {
-        width: min(46vw, var(--ring-collapsed-max));
-      }
-      #view-train .session-card .callout-area {
-        min-height: 58px;
       }
     }
 
@@ -1619,35 +1586,7 @@
         0 7px 22px color-mix(in srgb, var(--coral) 13%, transparent),
         var(--shadow-card);
     }
-    #view-train .session-card {
-      border-color: var(--border);
-      box-shadow: var(--shadow-card);
-      transition:
-        padding var(--session-motion),
-        margin var(--session-motion),
-        gap var(--session-motion),
-        border-radius 240ms ease,
-        border-color 240ms ease,
-        background-color 240ms ease,
-        box-shadow 240ms ease;
-    }
-    #view-train .session-card.is-expanded {
-      border-color: color-mix(in srgb, var(--session-phase) 58%, var(--border));
-      box-shadow:
-        0 0 0 2px color-mix(in srgb, var(--coral) 17%, transparent),
-        0 10px 30px color-mix(in srgb, var(--coral) 16%, transparent),
-        var(--shadow-card);
-    }
 
-    /* The measured chrome elements are animated by one reversible WAAPI
-       transition. No CSS height transition runs concurrently. */
-    #view-train .top-meta-row,
-    #view-train .routine-grid {
-      box-sizing: border-box;
-      overflow: hidden;
-      transition: none;
-      will-change: height, opacity, transform;
-    }
     #view-train.session-mode .top-meta-row,
     #view-train.session-mode .routine-grid {
       height: 0;
@@ -1667,15 +1606,6 @@
     }
     #view-train .session-card .timer-text {
       transition: font-size var(--session-motion), color 220ms ease, text-shadow 220ms ease;
-    }
-    #view-train .session-card .callout-area {
-      transition:
-        padding var(--session-motion),
-        min-height var(--session-motion),
-        background-color 240ms ease,
-        border-color 240ms ease,
-        box-shadow 240ms ease,
-        transform 240ms ease;
     }
     #view-train .session-card .combo-text {
       transition: font-size var(--session-motion), color 220ms ease, opacity 180ms ease;
@@ -1702,11 +1632,6 @@
       grid-template-rows: minmax(0, 0fr);
       opacity: 0;
     }
-    #view-setup .settings-card-toggle {
-      cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-    }
     #view-setup .settings-card-toggle:focus-visible {
       outline: 2px solid color-mix(in srgb, var(--coral) 48%, transparent);
       outline-offset: 4px;
@@ -1728,9 +1653,9 @@
       margin-bottom: 0;
     }
     #view-setup .settings-card-heading-row .combo-discipline-select {
-      flex: 0 1 152px;
-      width: min(152px, 46%);
-      max-width: 46%;
+      flex: 0 0 148px;
+      width: 148px;
+      max-width: 48%;
       min-height: 40px;
       padding: 8px 30px 8px 11px;
       font-size: .82rem;
@@ -1760,13 +1685,6 @@
       background-clip: padding-box;
     }
 
-    /* Let the timer-button shadows breathe outside the reveal row. They are
-       hidden by visibility/opacity while collapsed, so clipping is unnecessary. */
-    #view-train .session-card .timer-adjustments {
-      overflow: visible;
-      padding: 0;
-      box-sizing: border-box;
-    }
     #view-train .timer-adjust-btn {
       background: var(--coral-soft);
       border-color: color-mix(in srgb, var(--coral) 38%, var(--border));
@@ -1802,7 +1720,8 @@
     @media (max-width: 380px) {
       #view-setup .settings-card-heading-row { gap: 8px; }
       #view-setup .settings-card-heading-row .combo-discipline-select {
-        width: min(132px, 45%);
+        flex: 0 0 45%;
+        width: 45%;
         max-width: 45%;
         padding-left: 9px;
         font-size: .78rem;
@@ -1841,19 +1760,6 @@
       opacity: .62;
       transform: rotate(-45deg);
     }
-    #view-setup .settings-card-heading-row .combo-discipline-select {
-      flex: 0 0 148px;
-      width: 148px;
-      max-width: 48%;
-    }
-    @media (max-width: 380px) {
-      #view-setup .settings-card-heading-row .combo-discipline-select {
-        flex: 0 0 45%;
-        width: 45%;
-        max-width: 45%;
-      }
-    }
-
     /* =====================================================================
        10. Phase-aware colors and controls
        ===================================================================== */
@@ -1865,19 +1771,31 @@
       --session-phase-soft: var(--coral-soft);
       border-color: var(--border);
       box-shadow: none;
-      transition: border-color 240ms ease, box-shadow 240ms ease;
+      transition:
+        padding var(--session-motion),
+        margin var(--session-motion),
+        gap var(--session-motion),
+        border-radius 240ms ease,
+        border-color 240ms ease,
+        background-color 240ms ease,
+        box-shadow 240ms ease;
     }
     #view-train .session-card.is-rest {
       --session-phase: var(--sage);
       --session-phase-soft: var(--sage-soft);
     }
     #view-train .session-card.is-expanded {
+      border-color: color-mix(in srgb, var(--session-phase) 58%, var(--border));
       box-shadow:
         0 0 0 1px color-mix(in srgb, var(--session-phase) 32%, transparent),
         0 14px 36px color-mix(in srgb, var(--session-phase) 15%, transparent),
         var(--shadow-card);
     }
     #view-train .session-card .callout-area {
+      flex: 0 1 auto;
+      min-height: 76px;
+      margin-top: auto;
+      padding: 10px 14px;
       border-color: color-mix(in srgb, var(--session-phase) 34%, var(--border));
       background: color-mix(in srgb, var(--session-phase-soft) 72%, var(--surface));
       box-shadow: 0 5px 18px color-mix(in srgb, var(--session-phase) 9%, transparent);
@@ -1929,11 +1847,199 @@
       outline-color: color-mix(in srgb, var(--action-color) 55%, transparent);
     }
 
-    /* One moving selection surface replaces per-tab background fades. */
-    .nav-pills {
+    /* ---------------------------------------------------------------------
+       11a. Reusable glass edge shimmer
+       Shared by accent actions, hover/focus selection surfaces, the selected
+       routine card, and the active work/recovery callout. Color is inherited
+       from the element's active design/phase tokens.
+       --------------------------------------------------------------------- */
+    .edge-shimmer-surface {
       position: relative;
       isolation: isolate;
+      --edge-shimmer-color: var(--coral);
+      --edge-shimmer-highlight: color-mix(in srgb, #FFFFFF 82%, var(--edge-shimmer-color));
+      --edge-shimmer-soft: color-mix(in srgb, #FFFFFF 34%, var(--edge-shimmer-color));
     }
+
+    .edge-shimmer-surface::before,
+    .edge-shimmer-surface::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    /* Static glass rim: remains visible if animated border masking is absent. */
+    .edge-shimmer-surface::before {
+      z-index: 2;
+      border: var(--edge-shimmer-width) solid color-mix(in srgb, #FFFFFF 34%, transparent);
+      box-shadow:
+        inset 0 1px 0 color-mix(in srgb, #FFFFFF 58%, transparent),
+        inset 0 -1px 0 color-mix(in srgb, var(--edge-shimmer-color) 16%, transparent);
+      opacity: 0;
+      transition: opacity 220ms ease;
+    }
+
+    /* Moving reflection is masked to the perimeter; the element face stays clear. */
+    .edge-shimmer-surface::after {
+      z-index: 3;
+      padding: var(--edge-shimmer-width);
+      background: linear-gradient(
+        112deg,
+        transparent 0%,
+        transparent 28%,
+        var(--edge-shimmer-soft) 39%,
+        var(--edge-shimmer-highlight) 45%,
+        color-mix(in srgb, #FFFFFF 72%, var(--edge-shimmer-color)) 49%,
+        transparent 57%,
+        transparent 100%
+      );
+      background-size: 300% 100%;
+      background-position: 115% 50%;
+      opacity: 0;
+    }
+
+    /* Static highlights are independent of mask support; animation is optional. */
+    .accent-action.edge-shimmer-surface::before { opacity: .72; }
+
+    :is(.routine-card, .settings-card, .preset-btn, .stepper-btn,
+        .timer-adjust-btn, .combo-pill-item).edge-shimmer-surface:is(
+          :hover, :focus-visible, :focus-within, :active
+        )::before,
+    .routine-card.edge-shimmer-surface.selected::before,
+    #view-train .session-card.edge-shimmer-surface:focus-visible::before {
+      opacity: .78;
+    }
+
+    #view-train .session-card.is-work .callout-area.edge-shimmer-surface::before,
+    #view-train .session-card.is-rest .callout-area.edge-shimmer-surface::before {
+      opacity: .72;
+    }
+
+    @supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
+      .edge-shimmer-surface::after {
+        -webkit-mask: linear-gradient(#FFFFFF 0 0) content-box, linear-gradient(#FFFFFF 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#FFFFFF 0 0) content-box, linear-gradient(#FFFFFF 0 0);
+        mask-composite: exclude;
+      }
+
+      /* Primary actions retain their quiet, continuous shimmer. */
+      .accent-action.edge-shimmer-surface::after {
+        opacity: .12;
+        animation: edge-shimmer-sweep var(--edge-shimmer-duration) ease-in-out infinite;
+      }
+
+      :is(.routine-card, .settings-card, .preset-btn, .stepper-btn,
+          .timer-adjust-btn, .combo-pill-item).edge-shimmer-surface:is(
+            :hover, :focus-visible, :focus-within, :active
+          )::after,
+      .routine-card.edge-shimmer-surface.selected::after,
+      #view-train .session-card.edge-shimmer-surface:focus-visible::after {
+        opacity: .64;
+        animation: edge-shimmer-sweep var(--edge-shimmer-duration) ease-in-out infinite;
+      }
+
+      /* Work and recovery callouts follow the session card's phase token. */
+      #view-train .session-card.is-starting .callout-area.edge-shimmer-surface,
+      #view-train .session-card.is-work .callout-area.edge-shimmer-surface,
+      #view-train .session-card.is-rest .callout-area.edge-shimmer-surface {
+        --edge-shimmer-color: var(--session-phase);
+      }
+      #view-train .session-card.is-starting .callout-area.edge-shimmer-surface::after,
+      #view-train .session-card.is-work .callout-area.edge-shimmer-surface::after,
+      #view-train .session-card.is-rest .callout-area.edge-shimmer-surface::after {
+        opacity: .52;
+        animation: edge-shimmer-sweep var(--edge-shimmer-duration) ease-in-out infinite;
+      }
+
+      .accent-action.edge-shimmer-surface:hover::after { opacity: .82; }
+      .accent-action.edge-shimmer-surface:active::after { opacity: .3; }
+      .accent-action.edge-shimmer-surface:disabled::after {
+        animation: none;
+        opacity: .16;
+      }
+    }
+
+    .accent-action.edge-shimmer-surface:hover::before { opacity: .9; }
+    .accent-action.edge-shimmer-surface:disabled::before { opacity: .16; }
+
+    @keyframes edge-shimmer-sweep {
+      0%, 12% {
+        background-position: 115% 50%;
+        opacity: .08;
+      }
+      48% { opacity: .62; }
+      88%, 100% {
+        background-position: -15% 50%;
+        opacity: .08;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .edge-shimmer-surface::before { transition: none; }
+      .edge-shimmer-surface::after { animation: none !important; }
+      .accent-action.edge-shimmer-surface::after { opacity: .2; background-position: 50% 50%; }
+      .routine-card.edge-shimmer-surface.selected::before,
+      #view-train .phase-chip.edge-shimmer-surface::before,
+      #view-train .session-card.is-starting .callout-area.edge-shimmer-surface::before,
+      #view-train .session-card.is-work .callout-area.edge-shimmer-surface::before,
+      #view-train .session-card.is-rest .callout-area.edge-shimmer-surface::before {
+        opacity: .72;
+      }
+      .routine-card.edge-shimmer-surface.selected::after,
+      #view-train .phase-chip.edge-shimmer-surface::after,
+      #view-train .session-card.is-starting .callout-area.edge-shimmer-surface::after,
+      #view-train .session-card.is-work .callout-area.edge-shimmer-surface::after,
+      #view-train .session-card.is-rest .callout-area.edge-shimmer-surface::after {
+        opacity: .2;
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       11b. Phase-aware callout edge shimmer
+       The callout inherits --session-phase: coral during work, sage in rest.
+       --------------------------------------------------------------------- */
+    #view-train .session-card.edge-shimmer-surface,
+    #view-train .session-card .callout-area.edge-shimmer-surface {
+      --edge-shimmer-color: var(--session-phase);
+    }
+
+    /* ---------------------------------------------------------------------
+       11c. Expanded session, phase-chip and startup shimmer
+       The expanded card and phase chip share the active session phase token.
+       Work/startup use the theme accent; recovery switches to the sage token.
+       --------------------------------------------------------------------- */
+    #view-train .session-card.is-expanded.edge-shimmer-surface::before {
+      opacity: .68;
+    }
+    #view-train .phase-chip.edge-shimmer-surface {
+      --edge-shimmer-color: var(--session-phase);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #view-train .phase-chip.edge-shimmer-surface::before {
+      opacity: .76;
+    }
+
+    @supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
+      #view-train .session-card.is-expanded.edge-shimmer-surface::after,
+      #view-train .phase-chip.edge-shimmer-surface::after {
+        opacity: .38;
+        animation: edge-shimmer-sweep var(--edge-shimmer-duration) ease-in-out infinite;
+      }
+    }
+
+    /* The startup ring is driven by the configured linear countdown duration. */
+    #view-train .session-card.is-starting .ring-progress {
+      transition: none;
+    }
+    #view-train .session-card.is-starting .callout-area.edge-shimmer-surface {
+      --edge-shimmer-color: var(--session-phase);
+    }
+
     .nav-pills::before {
       content: "";
       position: absolute;
@@ -1952,14 +2058,90 @@
     .nav-pills[data-active="setup"]::before {
       transform: translateX(calc(100% + 4px));
     }
-    .nav-pill {
-      position: relative;
-      z-index: 1;
-      background: transparent;
+    @media (prefers-reduced-motion: reduce) {
+      .nav-pills::before { transition: none; }
+    }
+
+    /* ---------------------------------------------------------------------
+       11d. Dynamic value-change motion
+       Reusable directional fade-and-lift for settings and intentional value changes.
+       Never apply value motion to the live one-second timer tick.
+       --------------------------------------------------------------------- */
+    .value-change-enter {
+      animation: value-change-enter var(--motion-value-change) var(--motion-spring) both;
+      animation-delay: var(--value-change-delay, 0ms);
+      transform-origin: center;
+      will-change: opacity, transform;
+    }
+
+    @keyframes value-change-enter {
+      from {
+        opacity: .18;
+        transform: translate3d(0, var(--value-change-from-y, 6px), 0) scale(.985);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .nav-pills::before { transition: none; }
+      .value-change-enter {
+        animation: none !important;
+        will-change: auto;
+      }
+    }
+
+    /* =====================================================================
+       11e. Combination list enter/exit motion
+       New combinations arrive gently; removals collapse before list rerender.
+       ===================================================================== */
+    .combo-pill-item.combo-pill-enter {
+      animation: combo-pill-enter 300ms var(--motion-spring) both;
+      transform-origin: left center;
+    }
+
+    @keyframes combo-pill-enter {
+      from { opacity: 0; transform: translate3d(0, -6px, 0) scale(.985); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    .combo-pills.is-removing { pointer-events: none; }
+    .combo-pill-item.combo-pill-exit {
+      box-sizing: border-box;
+      max-height: 76px;
+      overflow: hidden;
+      animation: combo-pill-exit 240ms ease both;
+      transform-origin: right center;
+      pointer-events: none;
+    }
+
+    @keyframes combo-pill-exit {
+      from {
+        max-height: 76px;
+        opacity: 1;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        border-top-width: 1px;
+        border-bottom-width: 1px;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      to {
+        max-height: 0;
+        opacity: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        border-top-width: 0;
+        border-bottom-width: 0;
+        transform: translate3d(8px, 0, 0) scale(.98);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .combo-pill-item.combo-pill-enter,
+      .combo-pill-item.combo-pill-exit {
+        animation: none !important;
+      }
     }
   </style>
 </head>
@@ -1973,42 +2155,14 @@
     </div>
   </nav>
 
-  <!-- ROUTINE / ACTIVE VIEW -->
+  <!-- ROUTINE VIEW -->
   <section id="view-train" class="view active">
-    <!-- Training overview: heading, discipline selector and active session. -->
-    <div class="top-meta-row">
-      <h2 class="section-title">Daily Striking</h2>
-      <p class="streak-pill" id="lifetime-subtitle">0 lifetime rounds</p>
-    </div>
 
-    <div class="routine-grid">
-      <div class="routine-card selected" id="card-kickboxing" onclick="selectDiscipline('kickboxing')">
-        <div class="routine-icon" style="background: var(--coral-soft); color: var(--coral);">🦵</div>
-        <div>
-          <h3>Kickboxing</h3>
-          <p id="meta-kickboxing">Dutch style</p>
-        </div>
-      </div>
-      <div class="routine-card" id="card-boxing" onclick="selectDiscipline('boxing')">
-        <div class="routine-icon" style="background: var(--sky-soft); color: var(--sky);">🥊</div>
-        <div>
-          <h3>Boxing</h3>
-          <p id="meta-boxing">1 - 6 numbers</p>
-        </div>
-      </div>
-      <div class="routine-card" id="card-muaythai" onclick="selectDiscipline('muaythai')">
-        <div class="routine-icon" style="background: var(--sage-soft); color: var(--sage);">⚡</div>
-        <div>
-          <h3>Muay Thai</h3>
-          <p id="meta-muaythai">Elbows & knees</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="session-card is-collapsed" id="session-card" role="button" tabindex="0"
+    <!-- SESSION CARD VIEW -->
+    <div class="session-card is-collapsed edge-shimmer-surface" id="session-card" role="button" tabindex="0"
       aria-label="Expand or collapse session card" aria-expanded="false"
       onclick="toggleSessionCard(event)" onkeydown="handleSessionCardKeydown(event)">
-      <span id="phase-chip" class="phase-chip">Ready to Start</span>
+      <span id="phase-chip" class="phase-chip edge-shimmer-surface">Ready to Start</span>
 
       <div class="timer-center-slot">
         <div class="ring-wrap">
@@ -2023,21 +2177,53 @@
         </div>
 
         <div class="timer-adjustments" id="timer-adjustments" aria-label="Adjust timer by 15 seconds">
-          <button class="timer-adjust-btn" type="button" onclick="event.stopPropagation(); adjustTimer(-15)" aria-label="Subtract 15 seconds">− <span>15s</span></button>
-          <button class="timer-adjust-btn" type="button" onclick="event.stopPropagation(); adjustTimer(15)" aria-label="Add 15 seconds">+ <span>15s</span></button>
+          <button class="timer-adjust-btn edge-shimmer-surface" type="button" onclick="event.stopPropagation(); adjustTimer(-15)" aria-label="Subtract 15 seconds">− <span>15s</span></button>
+          <button class="timer-adjust-btn edge-shimmer-surface" type="button" onclick="event.stopPropagation(); adjustTimer(15)" aria-label="Add 15 seconds">+ <span>15s</span></button>
         </div>
       </div>
 
-      <div id="callout-area" class="callout-area">
+      <div id="callout-area" class="callout-area edge-shimmer-surface">
         <div id="combo-text" class="combo-text">Tap Start Training</div>
-        <div id="combo-hint" class="combo-hint">Fast voice cues · 2s execution gap</div>
+      </div>
+    </div>
+
+    <!-- Training overview: heading, discipline selector and active session. -->
+    <div class="top-meta-row">
+      <div class="section-heading-copy">
+        <h2 class="section-title">Select a discipline</h2>
+        <p class="section-heading-subtitle">Then start your session</p>
+      </div>
+      <p class="streak-pill" id="lifetime-subtitle">0 lifetime rounds</p>
+    </div>
+
+    <div class="routine-grid">
+      <div class="routine-card selected edge-shimmer-surface" id="card-kickboxing" onclick="selectDiscipline('kickboxing')">
+        <div class="routine-icon routine-icon--kickboxing">🦵</div>
+        <div>
+          <h3>Kickboxing</h3>
+          <p id="meta-kickboxing">Dutch style</p>
+        </div>
+      </div>
+      <div class="routine-card edge-shimmer-surface" id="card-boxing" onclick="selectDiscipline('boxing')">
+        <div class="routine-icon routine-icon--boxing">🥊</div>
+        <div>
+          <h3>Boxing</h3>
+          <p id="meta-boxing">1 - 6 numbers</p>
+        </div>
+      </div>
+      <div class="routine-card edge-shimmer-surface" id="card-muaythai" onclick="selectDiscipline('muaythai')">
+        <div class="routine-icon routine-icon--muaythai">⚡</div>
+        <div>
+          <h3>Muay Thai</h3>
+          <p id="meta-muaythai">Elbows & knees</p>
+        </div>
       </div>
     </div>
 
     <!-- Primary workout actions. -->
     <div class="action-bar">
       <button class="btn-circle" title="Reset" onclick="resetWorkout()">↺</button>
-      <button id="btn-main" class="btn-main accent-action" onclick="toggleWorkout()">Start Training</button>
+      <button id="btn-main" class="btn-main accent-action edge-shimmer-surface" onclick="toggleWorkout()">Start Training</button>
       <button class="btn-circle" title="Next Combo" onclick="triggerNextCombo()">➤</button>
     </div>
     
@@ -2047,9 +2233,9 @@
   <section id="view-setup" class="view">
 
     <!-- Customize: reusable workout presets. -->
-    <div class="settings-card">
+    <div class="settings-card edge-shimmer-surface">
       <h2>Quick Presets</h2>
-      <p class="section-subtitle" style="margin-bottom: 18px;">Tap to apply a preset to the selected discipline.<br>Press and hold to save a preset to the current settings.</p>
+      <p class="section-subtitle section-subtitle--spaced">Tap to apply a preset to the selected discipline.<br>Press and hold to save a preset to the current settings.</p>
       <div class="preset-grid" id="preset-grid" aria-label="Quick training presets">
         <!-- Preset buttons are rendered from saved preset settings. -->
       </div>
@@ -2057,18 +2243,18 @@
     </div>
 
     <!-- Customize: per-discipline workout settings. -->
-    <div class="settings-card">
-      <h2 class="section-title" style="margin-bottom: 4px;">Settings</h2>
-      <p class="section-subtitle" style="margin-bottom: 18px;">Adjust your rounds, work and rest lengths, and other settings.</p>
+    <div class="settings-card edge-shimmer-surface">
+      <h2 class="section-title settings-card-title">Settings</h2>
+      <p class="section-subtitle section-subtitle--spaced">Adjust your rounds, work and rest lengths, and other settings.</p>
       <div class="setting-row">
         <div>
           <div class="setting-label">Rounds</div>
           <div class="setting-desc">Total active rounds</div>
         </div>
         <div class="setting-stepper">
-          <button class="stepper-btn" type="button" aria-label="Decrease rounds" onclick="stepSetting('cfg-rounds', -1)">−</button>
+          <button class="stepper-btn edge-shimmer-surface" type="button" aria-label="Decrease rounds" onclick="stepSetting('cfg-rounds', -1)">−</button>
           <input type="number" id="cfg-rounds" value="3" min="1" max="15" onchange="saveConfig()" />
-          <button class="stepper-btn" type="button" aria-label="Increase rounds" onclick="stepSetting('cfg-rounds', 1)">+</button>
+          <button class="stepper-btn edge-shimmer-surface" type="button" aria-label="Increase rounds" onclick="stepSetting('cfg-rounds', 1)">+</button>
         </div>
       </div>
       <div class="setting-row">
@@ -2077,9 +2263,9 @@
           <div class="setting-desc">Seconds per round</div>
         </div>
         <div class="setting-stepper">
-          <button class="stepper-btn" type="button" aria-label="Decrease work duration" onclick="stepSetting('cfg-work', -1)">−</button>
+          <button class="stepper-btn edge-shimmer-surface" type="button" aria-label="Decrease work duration" onclick="stepSetting('cfg-work', -1)">−</button>
           <input type="number" id="cfg-work" value="180" step="5" min="15" max="600" onchange="saveConfig()" />
-          <button class="stepper-btn" type="button" aria-label="Increase work duration" onclick="stepSetting('cfg-work', 1)">+</button>
+          <button class="stepper-btn edge-shimmer-surface" type="button" aria-label="Increase work duration" onclick="stepSetting('cfg-work', 1)">+</button>
         </div>
       </div>
       <div class="setting-row">
@@ -2088,9 +2274,9 @@
           <div class="setting-desc">Seconds between rounds</div>
         </div>
         <div class="setting-stepper">
-          <button class="stepper-btn" type="button" aria-label="Decrease rest duration" onclick="stepSetting('cfg-rest', -1)">−</button>
+          <button class="stepper-btn edge-shimmer-surface" type="button" aria-label="Decrease rest duration" onclick="stepSetting('cfg-rest', -1)">−</button>
           <input type="number" id="cfg-rest" value="60" step="5" min="10" max="300" onchange="saveConfig()" />
-          <button class="stepper-btn" type="button" aria-label="Increase rest duration" onclick="stepSetting('cfg-rest', 1)">+</button>
+          <button class="stepper-btn edge-shimmer-surface" type="button" aria-label="Increase rest duration" onclick="stepSetting('cfg-rest', 1)">+</button>
         </div>
       </div>
       <div class="setting-row">
@@ -2099,9 +2285,9 @@
           <div class="setting-desc">Pause after callout (sec)</div>
         </div>
         <div class="setting-stepper">
-          <button class="stepper-btn" type="button" aria-label="Decrease execution gap" onclick="stepSetting('cfg-gap', -1)">−</button>
+          <button class="stepper-btn edge-shimmer-surface" type="button" aria-label="Decrease execution gap" onclick="stepSetting('cfg-gap', -1)">−</button>
           <input type="number" id="cfg-gap" value="2" step="0.1" min="0.5" max="10" onchange="saveConfig()" />
-          <button class="stepper-btn" type="button" aria-label="Increase execution gap" onclick="stepSetting('cfg-gap', 1)">+</button>
+          <button class="stepper-btn edge-shimmer-surface" type="button" aria-label="Increase execution gap" onclick="stepSetting('cfg-gap', 1)">+</button>
         </div>
       </div>
       <div class="setting-row">
@@ -2110,15 +2296,15 @@
           <div class="setting-desc">1.4× recommended</div>
         </div>
         <div class="setting-stepper">
-          <button class="stepper-btn" type="button" aria-label="Decrease voice speed" onclick="stepSetting('cfg-rate', -1)">−</button>
+          <button class="stepper-btn edge-shimmer-surface" type="button" aria-label="Decrease voice speed" onclick="stepSetting('cfg-rate', -1)">−</button>
           <input type="number" id="cfg-rate" value="1.4" step="0.05" min="0.8" max="2.2" onchange="saveConfig()" />
-          <button class="stepper-btn" type="button" aria-label="Increase voice speed" onclick="stepSetting('cfg-rate', 1)">+</button>
+          <button class="stepper-btn edge-shimmer-surface" type="button" aria-label="Increase voice speed" onclick="stepSetting('cfg-rate', 1)">+</button>
         </div>
       </div>
     </div>
 
     <!-- Customize: editable combination lists, separated by discipline. -->
-    <div class="settings-card">
+    <div class="settings-card edge-shimmer-surface">
       <div class="settings-card-heading-row">
         <h2>Combinations</h2>
         <select id="combo-discipline-select" class="combo-discipline-select"
@@ -2127,22 +2313,21 @@
       </div>
       <div class="combo-input-group">
         <input type="text" id="new-combo-input" placeholder="Add combo (e.g., 1, 2, 3, Low Kick)" onkeydown="if(event.key==='Enter') addCombo()" />
-        <button class="accent-action" onclick="addCombo()">Add</button>
+        <button class="accent-action edge-shimmer-surface" onclick="addCombo()">Add</button>
       </div>
       <div id="combo-list" class="combo-pills"></div>
     </div>
 
     <!-- Customize: backup, restore and destructive data actions. -->
-    <div class="settings-card danger-zone">
+    <div class="settings-card danger-zone edge-shimmer-surface">
       <h2>Data Management</h2>
       <p class="settings-section-note">Your training history and preferences are stored locally in this browser. Export a backup before clearing browser data or moving to another device. Backup includes settings, combinations and recorded activity.</p>
       <div class="settings-actions">
-        <button class="settings-action-btn primary accent-action" onclick="exportAppData()">Export Backup</button>
+        <button class="settings-action-btn primary accent-action edge-shimmer-surface" onclick="exportAppData()">Export Backup</button>
         <button class="settings-action-btn" onclick="document.getElementById('import-data-file').click()">Import Backup</button>
         <input class="file-hidden" type="file" id="import-data-file" accept="application/json,.json" onchange="importAppData(event)" />
       </div>
-      <h2></h2>
-      <h2>Delete All Data</h2>
+            <h2>Delete All Data</h2>
       <div class="settings-actions">
         <p class="settings-section-note">Permanently erase all data saved. This cannot be undone. Export a backup first if you may want your data later.</p>
         <button class="settings-action-btn danger" onclick="deleteAllAppData()">Delete All Data</button>
@@ -2174,7 +2359,7 @@
     </div>
 
     <div class="lifetime-note" id="sum-lifetime">Total lifetime rounds: 3</div>
-    <button class="btn-main accent-action" style="width: 100%;" onclick="closeSummary()">Done</button>
+    <button class="btn-main accent-action edge-shimmer-surface summary-done-button" onclick="closeSummary()">Done</button>
   </div>
 </div>
 
@@ -2196,6 +2381,91 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  /* ---------------------------------------------------------------------
+     01a. Shared value-change motion helpers
+     Used only for intentional value/list changes, never for live timer ticks.
+     --------------------------------------------------------------------- */
+  const reducedMotionQuery = window.matchMedia
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null;
+  const prefersReducedMotion = () => Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+  const VALUE_CHANGE_SETTING_KEYS = ['rounds', 'work', 'rest', 'gap', 'rate'];
+  const valueChangeCleanup = new WeakMap();
+  const pendingValueChanges = new Map();
+
+  function animateValueChange(element, delayMs = 0, direction = 'up') {
+    if (!element || !element.classList) return;
+    if (prefersReducedMotion()) return;
+
+    const motionDirection = direction === 'down' ? 'down' : 'up';
+
+    // Queue changes made on an inactive tab. The transition begins only when
+    // that tab becomes visible, rather than finishing invisibly offscreen.
+    const parentView = element.closest('.view');
+    if (parentView && !parentView.classList.contains('active')) {
+      pendingValueChanges.set(element, { delayMs, direction: motionDirection });
+      return;
+    }
+    pendingValueChanges.delete(element);
+
+    const previousCleanup = valueChangeCleanup.get(element);
+    if (previousCleanup) previousCleanup();
+
+    element.classList.remove('value-change-enter');
+    element.style.setProperty('--value-change-from-y', motionDirection === 'down' ? '-6px' : '6px');
+    if (delayMs > 0) element.style.setProperty('--value-change-delay', `${delayMs}ms`);
+    else element.style.removeProperty('--value-change-delay');
+    void element.offsetWidth;
+    element.classList.add('value-change-enter');
+
+    const cleanup = () => {
+      element.removeEventListener('animationend', handleAnimationEnd);
+      element.classList.remove('value-change-enter');
+      element.style.removeProperty('--value-change-delay');
+      element.style.removeProperty('--value-change-from-y');
+      if (valueChangeCleanup.get(element) === cleanup) valueChangeCleanup.delete(element);
+    };
+    const handleAnimationEnd = event => {
+      if (event.target === element && event.animationName === 'value-change-enter') cleanup();
+    };
+
+    element.addEventListener('animationend', handleAnimationEnd);
+    valueChangeCleanup.set(element, cleanup);
+  }
+
+  function flushPendingValueChanges(viewName) {
+    const activeView = document.getElementById(`view-${viewName}`);
+    if (!activeView) return;
+
+    pendingValueChanges.forEach((motion, element) => {
+      if (!element.isConnected) {
+        pendingValueChanges.delete(element);
+      } else if (element.closest('.view') === activeView) {
+        pendingValueChanges.delete(element);
+        animateValueChange(element, motion.delayMs, motion.direction);
+      }
+    });
+  }
+
+  function clearPendingValueChangesWithin(container) {
+    if (!container) return;
+    pendingValueChanges.forEach((_, element) => {
+      if (container.contains(element)) pendingValueChanges.delete(element);
+    });
+  }
+
+  function animateChangedSettings(previousConfig, nextConfig) {
+    if (!previousConfig || !nextConfig) return;
+    VALUE_CHANGE_SETTING_KEYS.forEach((key, index) => {
+      const previousValue = Number(previousConfig[key]);
+      const nextValue = Number(nextConfig[key]);
+      if (previousValue === nextValue) return;
+      const field = document.getElementById(`cfg-${key}`);
+      const direction = nextValue > previousValue ? 'up' : 'down';
+      if (field) animateValueChange(field, index * 22, direction);
+    });
   }
 
   /* =====================================================================
@@ -2410,6 +2680,10 @@
     round: 1,
     timeLeft: 180,
     totalPhaseTime: 180,
+    phaseDurationMs: 180000,
+    phaseRemainingMs: 180000,
+    phaseDeadline: null,
+    phaseWarningPlayed: false,
     timerId: null,
     gapId: null,
     wakeLock: null,
@@ -2440,7 +2714,7 @@
     const controls = document.getElementById('timer-adjustments');
     const chrome = Array.from(view.querySelectorAll('.top-meta-row, .routine-grid'));
     const stateChanged = nextExpanded !== sessionCardExpanded;
-    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reducedMotion = prefersReducedMotion();
     const token = ++sessionChromeMotionToken;
     const duration = 480;
     const easing = 'cubic-bezier(.22,.61,.36,1)';
@@ -2674,11 +2948,11 @@
     });
   }
 
-  function setCalloutText(text, hint) {
+  function setCalloutText(text) {
     const area = document.getElementById('callout-area');
     const combo = document.getElementById('combo-text');
+    if (!area || !combo || combo.textContent === text) return;
     combo.textContent = text;
-    if (hint !== undefined) document.getElementById('combo-hint').textContent = hint;
     area.classList.remove('cue-change');
     // Restart the cue entrance animation when the displayed callout changes.
     void combo.offsetWidth;
@@ -2690,7 +2964,7 @@
     clearTimeout(state.gapId);
 
     const area = document.getElementById('callout-area');
-    setCalloutText(text, 'Listening...');
+    setCalloutText(text);
     area.classList.add('speaking');
 
     const utter = new SpeechSynthesisUtterance(text);
@@ -2700,7 +2974,6 @@
     utter.onend = () => {
       area.classList.remove('speaking');
       if (!state.running || state.phase !== 'WORK') return;
-      document.getElementById('combo-hint').textContent = `Execute · ${state.config.gap}s window`;
       state.gapId = setTimeout(() => {
         if (state.running && state.phase === 'WORK') triggerNextCombo();
       }, state.config.gap * 1000);
@@ -2724,86 +2997,275 @@
   /* =====================================================================
      08. Workout timer and session controls
      ===================================================================== */
+  /* ---------------------------------------------------------------------
+     08a. Deadline-based phase clock and five-second startup countdown
+     Absolute deadlines keep phases accurate when mobile browsers throttle
+     timers, the tab resumes late, or the user adjusts time while running.
+     --------------------------------------------------------------------- */
+  const STARTUP_COUNTDOWN_MS = 5000;
+  let countdownRingAnimation = null;
+  let countdownRingFallback = false;
+
+  function getPhaseRemainingMs(now = Date.now()) {
+    if (state.running && Number.isFinite(state.phaseDeadline)) {
+      return Math.max(0, state.phaseDeadline - now);
+    }
+    return Math.max(0, Number.isFinite(state.phaseRemainingMs)
+      ? state.phaseRemainingMs
+      : state.timeLeft * 1000);
+  }
+
+  function setPhaseClock(durationSeconds, startAt = Date.now()) {
+    const durationMs = Math.max(0, Number(durationSeconds) || 0) * 1000;
+    state.phaseDurationMs = durationMs;
+    state.phaseRemainingMs = durationMs;
+    state.phaseDeadline = state.running ? startAt + durationMs : null;
+    state.totalPhaseTime = durationMs / 1000;
+    state.timeLeft = Math.ceil(durationMs / 1000);
+    state.phaseWarningPlayed = false;
+  }
+
+  function cancelCountdownRingAnimation() {
+    if (countdownRingAnimation) {
+      countdownRingAnimation.cancel();
+      countdownRingAnimation = null;
+    }
+    countdownRingFallback = false;
+    const ring = document.getElementById('ring-progress');
+    if (!ring) return;
+    ring.style.transition = 'none';
+    ring.style.strokeDashoffset = '0';
+    requestAnimationFrame(() => ring.style.removeProperty('transition'));
+  }
+
+  function startCountdownRingAnimation(resume = false) {
+    const ring = document.getElementById('ring-progress');
+    if (!ring) return;
+
+    if (countdownRingAnimation && resume) {
+      countdownRingAnimation.play();
+      return;
+    }
+
+    const remainingMs = Math.max(1, getPhaseRemainingMs());
+    if (typeof ring.animate === 'function') {
+      const elapsedRatio = Math.max(0, Math.min(1,
+        1 - (remainingMs / STARTUP_COUNTDOWN_MS)));
+      const startOffset = RING_CIRCUMFERENCE * elapsedRatio;
+      countdownRingAnimation = ring.animate(
+        [
+          { strokeDashoffset: startOffset },
+          { strokeDashoffset: RING_CIRCUMFERENCE }
+        ],
+        { duration: remainingMs, easing: 'linear', fill: 'forwards' }
+      );
+      countdownRingFallback = false;
+      return;
+    }
+
+    /* CSS transition fallback for older engines without Web Animations API. */
+    const currentOffset = parseFloat(getComputedStyle(ring).strokeDashoffset) || 0;
+    ring.style.transition = 'none';
+    ring.style.strokeDashoffset = String(currentOffset);
+    ring.getBoundingClientRect();
+    requestAnimationFrame(() => {
+      ring.style.transition = `stroke-dashoffset ${remainingMs}ms linear`;
+      ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+    });
+    countdownRingFallback = true;
+  }
+
+  function pauseCountdownRingAnimation() {
+    if (countdownRingAnimation) {
+      countdownRingAnimation.pause();
+      return;
+    }
+    if (countdownRingFallback) {
+      const ring = document.getElementById('ring-progress');
+      if (!ring) return;
+      const currentOffset = parseFloat(getComputedStyle(ring).strokeDashoffset) || 0;
+      ring.style.transition = 'none';
+      ring.style.strokeDashoffset = String(currentOffset);
+    }
+  }
+
+  function startWorkoutTicker() {
+    clearInterval(state.timerId);
+    state.timerId = setInterval(tickWorkout, 100);
+  }
+
+  function beginFirstWorkRound(startAt = Date.now(), now = Date.now()) {
+    cancelCountdownRingAnimation();
+    state.phase = 'WORK';
+    state.round = 1;
+    setPhaseClock(state.config.work, startAt);
+    updateUI();
+
+    if (state.phaseDeadline <= now) {
+      // If the browser suspended during the countdown, carry elapsed wall time
+      // into the first work phase instead of silently granting extra time.
+      tickWorkout();
+      return;
+    }
+
+    setCalloutText('Round 1');
+    playBell('start');
+    vibrateCue('start');
+    triggerNextCombo();
+  }
+
+  function tickWorkout() {
+    if (!state.running) return;
+
+    const now = Date.now();
+    let remainingMs = getPhaseRemainingMs(now);
+
+    if (state.phase === 'STARTING') {
+      if (remainingMs <= 0) {
+        beginFirstWorkRound(state.phaseDeadline, now);
+        return;
+      }
+
+      state.phaseRemainingMs = remainingMs;
+      const countdownSeconds = Math.max(1, Math.ceil(remainingMs / 1000));
+      if (countdownSeconds !== state.timeLeft) {
+        state.timeLeft = countdownSeconds;
+        updateUI();
+      }
+      return;
+    }
+
+    if (state.phase !== 'WORK' && state.phase !== 'REST') return;
+
+    let phaseChanged = false;
+    if (remainingMs <= 0) {
+      let lastTransition = null;
+      let finished = false;
+      let transitionDeadline = state.phaseDeadline;
+      let safetyCount = 0;
+      const maxTransitions = Math.max(4, state.config.rounds * 2 + 2);
+
+      /* Catch up through overdue work/rest boundaries without replaying a
+         burst of old bells or combinations after a suspended mobile tab. */
+      while (transitionDeadline <= now && safetyCount < maxTransitions) {
+        if (state.phase === 'WORK') {
+          if (state.round >= state.config.rounds) {
+            finished = true;
+            break;
+          }
+          window.speechSynthesis.cancel();
+          clearTimeout(state.gapId);
+          state.phase = 'REST';
+          setPhaseClock(state.config.rest, transitionDeadline);
+          lastTransition = 'REST';
+          phaseChanged = true;
+        } else {
+          state.round++;
+          state.phase = 'WORK';
+          setPhaseClock(state.config.work, transitionDeadline);
+          lastTransition = 'WORK';
+          phaseChanged = true;
+        }
+
+        transitionDeadline = state.phaseDeadline;
+        safetyCount++;
+      }
+
+      if (finished) {
+        playBell('end');
+        finishWorkout();
+        return;
+      }
+
+      if (lastTransition === 'REST') {
+        playBell('end');
+        vibrateCue('end');
+        setCalloutText('Rest & Breathe');
+      } else if (lastTransition === 'WORK') {
+        playBell('start');
+        vibrateCue('start');
+        triggerNextCombo();
+      }
+
+      remainingMs = getPhaseRemainingMs(now);
+    }
+
+    state.phaseRemainingMs = remainingMs;
+    const nextTimeLeft = Math.ceil(remainingMs / 1000);
+    const displayChanged = nextTimeLeft !== state.timeLeft;
+    state.timeLeft = nextTimeLeft;
+
+    if (state.phase === 'WORK' && remainingMs > 0 && remainingMs <= 10000 && !state.phaseWarningPlayed) {
+      state.phaseWarningPlayed = true;
+      playBell('warn');
+      vibrateCue('warn');
+    }
+
+    if (displayChanged || phaseChanged) updateUI();
+  }
+
   function toggleWorkout() {
     const btn = document.getElementById('btn-main');
+
     if (state.running) {
+      state.phaseRemainingMs = getPhaseRemainingMs();
+      state.phaseDeadline = null;
       state.running = false;
       clearInterval(state.timerId);
       clearTimeout(state.gapId);
       window.speechSynthesis.cancel();
+      if (state.phase === 'STARTING') pauseCountdownRingAnimation();
       btn.textContent = 'Resume';
       btn.classList.add('paused');
       document.getElementById('view-train').classList.add('session-mode');
+      updateUI();
       return;
     }
 
     if (state.phase === 'READY') {
       setSessionCardExpanded(true);
-      state.phase = 'WORK';
+      state.phase = 'STARTING';
       state.round = 1;
-      state.timeLeft = state.config.work;
-      state.totalPhaseTime = state.config.work;
-      playBell('start');
-      vibrateCue('start');
-      triggerNextCombo();
-    } else if (state.phase === 'WORK') {
-      triggerNextCombo();
+      state.running = true;
+      setPhaseClock(STARTUP_COUNTDOWN_MS / 1000);
+      setCalloutText('Get Ready');
+      updateUI();
+      startCountdownRingAnimation();
+    } else {
+      state.running = true;
+      state.phaseDeadline = Date.now() + state.phaseRemainingMs;
+      if (state.phase === 'STARTING') {
+        if (state.phaseRemainingMs <= 0) tickWorkout();
+        else startCountdownRingAnimation(true);
+      } else if (state.phase === 'WORK') {
+        triggerNextCombo();
+      }
+      updateUI();
     }
 
-    state.running = true;
     requestWakeLock();
     btn.textContent = 'Pause';
     btn.classList.remove('paused');
     document.getElementById('view-train').classList.add('session-mode');
-    updateUI();
-
-    state.timerId = setInterval(() => {
-      state.timeLeft--;
-      if (state.phase === 'WORK' && state.timeLeft === 10) {
-        playBell('warn');
-        vibrateCue('warn');
-      }
-
-      if (state.timeLeft <= 0) {
-        if (state.phase === 'WORK') {
-          playBell('end');
-          if (state.round < state.config.rounds) vibrateCue('end');
-          window.speechSynthesis.cancel();
-          clearTimeout(state.gapId);
-          if (state.round >= state.config.rounds) {
-            finishWorkout();
-            return;
-          }
-          state.phase = 'REST';
-          state.timeLeft = state.config.rest;
-          state.totalPhaseTime = state.config.rest;
-          setCalloutText('Rest & Breathe', `Up next: Round ${state.round + 1}`);
-        } else if (state.phase === 'REST') {
-          state.round++;
-          state.phase = 'WORK';
-          state.timeLeft = state.config.work;
-          state.totalPhaseTime = state.config.work;
-          playBell('start');
-          vibrateCue('start');
-          triggerNextCombo();
-        }
-      }
-      updateUI();
-    }, 1000);
+    startWorkoutTicker();
   }
 
   function finishWorkout() {
     vibrateCue('finish');
     state.running = false;
     state.phase = 'READY';
+    state.phaseDeadline = null;
+    state.phaseRemainingMs = state.config.work * 1000;
+    state.phaseDurationMs = state.config.work * 1000;
     state.timeLeft = state.config.work;
     state.totalPhaseTime = state.config.work;
-    document.getElementById('view-train').classList.remove('session-mode');
-    setSessionCardExpanded(true);
     clearInterval(state.timerId);
     clearTimeout(state.gapId);
+    cancelCountdownRingAnimation();
+    document.getElementById('view-train').classList.remove('session-mode');
+    setSessionCardExpanded(true);
 
-    setCalloutText('Routine Complete', `${state.config.rounds} rounds completed`);
+    setCalloutText('Routine Complete');
     const btn = document.getElementById('btn-main');
     btn.textContent = 'Start Again';
     btn.classList.remove('paused');
@@ -2816,11 +3278,17 @@
     state.running = false;
     state.phase = 'READY';
     state.round = 1;
+    state.phaseDeadline = null;
+    state.phaseRemainingMs = state.config.work * 1000;
+    state.phaseDurationMs = state.config.work * 1000;
     state.timeLeft = state.config.work;
     state.totalPhaseTime = state.config.work;
+    state.phaseWarningPlayed = false;
     clearInterval(state.timerId);
     clearTimeout(state.gapId);
     window.speechSynthesis.cancel();
+    cancelCountdownRingAnimation();
+    setCalloutText(`${getDisciplineLabel(state.discipline)} Ready`);
     const btn = document.getElementById('btn-main');
     btn.textContent = 'Start Training';
     btn.classList.remove('paused');
@@ -2828,11 +3296,27 @@
   }
 
   function adjustTimer(seconds) {
-    // Available once a session has started; works while running or paused.
-    if (state.phase === 'READY') return;
-    state.timeLeft = Math.max(1, state.timeLeft + seconds);
-    // Expand the ring's scale if extra time exceeds the original phase length.
-    if (state.timeLeft > state.totalPhaseTime) state.totalPhaseTime = state.timeLeft;
+    // Keep the fixed startup countdown intact; adjustments apply to work/rest.
+    if (state.phase === 'READY' || state.phase === 'STARTING') return;
+
+    const currentRemainingMs = getPhaseRemainingMs();
+    const adjustedRemainingMs = Math.max(1000, currentRemainingMs + (seconds * 1000));
+    state.phaseRemainingMs = adjustedRemainingMs;
+    state.phaseDeadline = state.running ? Date.now() + adjustedRemainingMs : null;
+
+    // Preserve a full ring at the top end when extra time is added.
+    if (adjustedRemainingMs > state.phaseDurationMs) {
+      state.phaseDurationMs = adjustedRemainingMs;
+      state.totalPhaseTime = adjustedRemainingMs / 1000;
+    }
+    state.timeLeft = Math.ceil(adjustedRemainingMs / 1000);
+
+    if (state.phase === 'WORK' && adjustedRemainingMs <= 10000 && !state.phaseWarningPlayed) {
+      state.phaseWarningPlayed = true;
+      playBell('warn');
+      vibrateCue('warn');
+    }
+
     updateUI();
     const timer = document.getElementById('timer-text');
     timer.classList.remove('timer-bump');
@@ -2841,8 +3325,16 @@
   }
 
   function updateUI() {
-    const mins = String(Math.floor(state.timeLeft / 60)).padStart(2, '0');
-    const secs = String(state.timeLeft % 60).padStart(2, '0');
+    const remainingMs = state.phase === 'READY'
+      ? state.phaseRemainingMs
+      : getPhaseRemainingMs();
+    const displaySeconds = state.phase === 'READY'
+      ? state.config.work
+      : Math.max(0, Math.ceil(remainingMs / 1000));
+    state.timeLeft = displaySeconds;
+
+    const mins = String(Math.floor(displaySeconds / 60)).padStart(2, '0');
+    const secs = String(displaySeconds % 60).padStart(2, '0');
     document.getElementById('timer-text').textContent = `${mins}:${secs}`;
     document.getElementById('round-sub').textContent = `Round ${state.round} of ${state.config.rounds}`;
 
@@ -2850,33 +3342,48 @@
     const ring = document.getElementById('ring-progress');
     const sessionCard = document.getElementById('session-card');
     if (sessionCard) {
+      sessionCard.classList.toggle('is-starting', state.phase === 'STARTING');
       sessionCard.classList.toggle('is-rest', state.phase === 'REST');
       sessionCard.classList.toggle('is-work', state.phase === 'WORK');
     }
+
     const mainButton = document.getElementById('btn-main');
     if (mainButton) {
       const inSession = state.phase !== 'READY';
       mainButton.classList.toggle('in-session', inSession);
-      mainButton.classList.toggle('phase-rest', inSession && state.phase === 'REST');
+      mainButton.classList.toggle('phase-rest', state.phase === 'REST');
+      mainButton.classList.toggle('paused', inSession && !state.running);
     }
 
-    if (state.phase === 'WORK') {
-      chip.textContent = 'Active Round';
-      chip.className = 'phase-chip work';
+    if (state.phase === 'STARTING') {
+      chip.textContent = 'Get Ready';
+      chip.className = 'phase-chip edge-shimmer-surface starting';
       ring.classList.remove('rest');
+      document.querySelectorAll('.timer-adjust-btn').forEach(button => { button.disabled = true; });
+    } else if (state.phase === 'WORK') {
+      chip.textContent = 'Active Round';
+      chip.className = 'phase-chip edge-shimmer-surface work';
+      ring.classList.remove('rest');
+      document.querySelectorAll('.timer-adjust-btn').forEach(button => { button.disabled = false; });
     } else if (state.phase === 'REST') {
       chip.textContent = 'Recovery';
-      chip.className = 'phase-chip rest';
+      chip.className = 'phase-chip edge-shimmer-surface rest';
       ring.classList.add('rest');
+      document.querySelectorAll('.timer-adjust-btn').forEach(button => { button.disabled = false; });
     } else {
       chip.textContent = 'Ready to Start';
-      chip.className = 'phase-chip';
+      chip.className = 'phase-chip edge-shimmer-surface';
       ring.classList.remove('rest');
+      document.querySelectorAll('.timer-adjust-btn').forEach(button => { button.disabled = true; });
     }
 
-    const ratio = state.totalPhaseTime > 0 ? state.timeLeft / state.totalPhaseTime : 1;
-    const offset = RING_CIRCUMFERENCE * (1 - ratio);
-    ring.style.strokeDashoffset = offset;
+    /* The startup ring is animated independently so text refreshes cannot
+       restart or shorten its full startup sweep. */
+    if (state.phase !== 'STARTING' || (!countdownRingAnimation && !countdownRingFallback)) {
+      const phaseDurationMs = Math.max(1, state.phaseDurationMs || state.totalPhaseTime * 1000);
+      const ratio = Math.max(0, Math.min(1, remainingMs / phaseDurationMs));
+      ring.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - ratio);
+    }
   }
 
   /* =====================================================================
@@ -2896,10 +3403,13 @@
     document.documentElement.classList.toggle('customize-view-active', !isTraining);
     document.body.classList.toggle('customize-view-active', !isTraining);
     window.scrollTo(0, 0);
+
+    flushPendingValueChanges(viewName);
   }
 
   function selectDiscipline(name) {
     if (!PRESETS[name]) return;
+    const previousDiscipline = state.discipline;
 
     // Save the outgoing discipline's settings before changing the active one.
     // This prevents a preset or manual edit in one discipline from leaking into another.
@@ -2907,8 +3417,11 @@
       saveConfig();
     }
 
+    const previousConfig = { ...state.config };
+    const disciplineChanged = name !== previousDiscipline;
     state.discipline = name;
     state.config = { ...(state.configsByDiscipline[name] || DEFAULT_TRAINING_CONFIG) };
+    if (disciplineChanged) animateChangedSettings(previousConfig, state.config);
     state.configsByDiscipline[name] = { ...state.config };
     localStorage.setItem('sc_discipline', name);
     localStorage.setItem('sc_config_by_discipline', JSON.stringify(state.configsByDiscipline));
@@ -2932,26 +3445,34 @@
     renderQuickPresets();
     const comboSelect = document.getElementById('combo-discipline-select');
     if (comboSelect) comboSelect.value = name;
-    renderCombos();
-    updateRoutineCardMeta();
+    renderCombos({ animate: disciplineChanged });
+    updateRoutineCardMeta({ animate: disciplineChanged });
 
     if (!state.running && state.phase === 'READY') {
       state.round = 1;
       state.timeLeft = state.config.work;
       state.totalPhaseTime = state.config.work;
-      document.getElementById('combo-text').textContent = `${getDisciplineLabel(name)} Ready`;
-      document.getElementById('combo-hint').textContent = `Fast voice cues · ${state.config.gap}s execution gap`;
+      state.phaseDurationMs = state.config.work * 1000;
+      state.phaseRemainingMs = state.config.work * 1000;
+      state.phaseDeadline = null;
+      setCalloutText(`${getDisciplineLabel(name)} Ready`);
       updateUI();
+      if (disciplineChanged) {
+        animateValueChange(document.getElementById('timer-text'));
+        animateValueChange(document.getElementById('round-sub'), 28);
+      }
     }
   }
 
   /* =====================================================================
      10. Combination editor and settings
      ===================================================================== */
+  let comboRemovalInProgress = false;
+
   function selectComboEditorDiscipline(name) {
-    if (!PRESETS[name]) return;
+    if (comboRemovalInProgress || !PRESETS[name] || name === state.comboEditorDiscipline) return;
     state.comboEditorDiscipline = name;
-    renderCombos();
+    renderCombos({ animate: true });
   }
 
   function getEditorCombos() {
@@ -2971,6 +3492,7 @@
   }
 
   function addCombo() {
+    if (comboRemovalInProgress) return;
     const input = document.getElementById('new-combo-input');
     const text = input.value.trim();
     if (!text) return;
@@ -2978,10 +3500,11 @@
     combos.unshift(text);
     input.value = '';
     saveEditorCombos(combos);
-    renderCombos();
+    renderCombos({ enterIndex: 0 });
   }
 
   function updateCombo(idx, value) {
+    if (comboRemovalInProgress) return;
     const combos = getEditorCombos();
     if (!Number.isInteger(idx) || idx < 0 || idx >= combos.length) return;
     const text = String(value || '').trim();
@@ -2996,11 +3519,59 @@
   }
 
   function removeCombo(idx) {
+    if (comboRemovalInProgress) return;
     const combos = getEditorCombos();
     if (!Number.isInteger(idx) || idx < 0 || idx >= combos.length) return;
-    combos.splice(idx, 1);
-    saveEditorCombos(combos);
-    renderCombos();
+
+    const list = document.getElementById('combo-list');
+    const pill = list && list.querySelector(`[data-combo-index="${idx}"]`);
+    if (!pill) {
+      combos.splice(idx, 1);
+      saveEditorCombos(combos);
+      renderCombos();
+      return;
+    }
+
+    comboRemovalInProgress = true;
+    if (list) {
+      list.classList.add('is-removing');
+      list.setAttribute('aria-busy', 'true');
+    }
+    const removedText = combos[idx];
+    let completed = false;
+    let fallbackTimer = null;
+
+    const finishRemoval = () => {
+      if (completed) return;
+      completed = true;
+      if (fallbackTimer !== null) clearTimeout(fallbackTimer);
+      pill.removeEventListener('animationend', handleRemovalAnimationEnd);
+
+      const currentCombos = getEditorCombos();
+      if (currentCombos[idx] === removedText) {
+        currentCombos.splice(idx, 1);
+      } else {
+        const matchingIndex = currentCombos.indexOf(removedText);
+        if (matchingIndex !== -1) currentCombos.splice(matchingIndex, 1);
+      }
+      saveEditorCombos(currentCombos);
+      comboRemovalInProgress = false;
+      if (list) {
+        list.classList.remove('is-removing');
+        list.removeAttribute('aria-busy');
+      }
+      renderCombos();
+    };
+
+    const handleRemovalAnimationEnd = event => {
+      if (event.target === pill && event.animationName === 'combo-pill-exit') finishRemoval();
+    };
+
+    pill.addEventListener('animationend', handleRemovalAnimationEnd);
+    pill.classList.add('combo-pill-exit');
+    const reduceMotion = prefersReducedMotion();
+    if (reduceMotion) finishRemoval();
+    else fallbackTimer = window.setTimeout(finishRemoval, 320);
   }
 
   function saveCombos() {
@@ -3026,6 +3597,7 @@
   }
 
   function saveConfig() {
+    const previousConfig = { ...state.config };
     state.config = normalizeTrainingConfig({
       rounds: document.getElementById('cfg-rounds').value,
       work: document.getElementById('cfg-work').value,
@@ -3033,21 +3605,31 @@
       gap: document.getElementById('cfg-gap').value,
       rate: document.getElementById('cfg-rate').value
     });
+    animateChangedSettings(previousConfig, state.config);
+
     state.configsByDiscipline[state.discipline] = { ...state.config };
     localStorage.setItem('sc_config', JSON.stringify(state.config));
     localStorage.setItem('sc_config_by_discipline', JSON.stringify(state.configsByDiscipline));
 
-    updateRoutineCardMeta();
+    const routineMetaChanged = Number(previousConfig.work) !== Number(state.config.work) ||
+      Number(previousConfig.rest) !== Number(state.config.rest);
+    updateRoutineCardMeta({ animate: routineMetaChanged });
 
     if (state.phase === 'READY') {
+      const workChanged = Number(previousConfig.work) !== Number(state.config.work);
+      const roundsChanged = Number(previousConfig.rounds) !== Number(state.config.rounds);
       state.timeLeft = state.config.work;
       state.totalPhaseTime = state.config.work;
-      document.getElementById('combo-hint').textContent = `Fast voice cues · ${state.config.gap}s execution gap`;
+      state.phaseDurationMs = state.config.work * 1000;
+      state.phaseRemainingMs = state.config.work * 1000;
+      state.phaseDeadline = null;
       updateUI();
+      if (workChanged) animateValueChange(document.getElementById('timer-text'));
+      if (roundsChanged) animateValueChange(document.getElementById('round-sub'), 28);
     }
   }
 
-  function updateRoutineCardMeta() {
+  function updateRoutineCardMeta({ animate = false } = {}) {
     const labels = {
       kickboxing: 'Dutch style',
       boxing: '1 - 6 numbers',
@@ -3063,14 +3645,30 @@
         : `${workMinutes.toFixed(1).replace(/\.0$/, '')} min`;
       const restLabel = `${config.rest} sec`;
       const meta = document.getElementById(`meta-${name}`);
-      if (meta) meta.textContent = `${labels[name] || ''}\n${workLabel} : ${restLabel}`;
+      const nextText = `${labels[name] || ''}\n${workLabel} : ${restLabel}`;
+      if (meta && meta.textContent !== nextText) {
+        meta.textContent = nextText;
+        if (animate) animateValueChange(meta);
+      }
     });
   }
 
-  function renderCombos() {
+  function animateComboPills() {
+    const list = document.getElementById('combo-list');
+    if (!list) return;
+    list.querySelectorAll('.combo-pill-item').forEach((pill, index) => {
+      animateValueChange(pill, Math.min(index, 6) * 18);
+    });
+  }
+
+  function renderCombos({ animate = false, enterIndex = -1 } = {}) {
     const list = document.getElementById('combo-list');
     const select = document.getElementById('combo-discipline-select');
+    if (!list) return;
     const editorCombos = getEditorCombos();
+    clearPendingValueChangesWithin(list);
+    list.classList.remove('is-removing');
+    list.removeAttribute('aria-busy');
 
     // Build options from PRESETS so newly added disciplines appear automatically.
     if (select) {
@@ -3082,7 +3680,7 @@
     }
 
     list.innerHTML = editorCombos.map((c, i) => `
-      <div class="combo-pill-item">
+      <div class="combo-pill-item edge-shimmer-surface${i === enterIndex ? ' combo-pill-enter' : ''}" data-combo-index="${i}">
         <input class="combo-edit-input" type="text" value="${escapeHTML(c)}"
           aria-label="Edit combination ${i + 1}"
           onchange="updateCombo(${i}, this.value)"
@@ -3090,6 +3688,22 @@
         <button class="remove-icon" onclick="removeCombo(${i})" aria-label="Remove combination ${i + 1}">✕</button>
       </div>
     `).join('');
+
+    if (enterIndex >= 0) {
+      const enteringPill = list.querySelector('.combo-pill-enter');
+      const reduceMotion = prefersReducedMotion();
+      if (enteringPill && reduceMotion) {
+        enteringPill.classList.remove('combo-pill-enter');
+      } else if (enteringPill) {
+        // Clear the entrance class after its one-shot animation so it does not
+        // leave a finished animation attached to the list item indefinitely.
+        window.setTimeout(() => {
+          if (enteringPill.isConnected) enteringPill.classList.remove('combo-pill-enter');
+        }, 360);
+      }
+    }
+
+    if (animate) animateComboPills();
   }
 
   /* =====================================================================
@@ -3112,7 +3726,7 @@
     if (!grid) return;
     const presets = state.quickPresets;
     grid.innerHTML = Object.entries(presets).map(([id, preset]) => `
-      <button type="button" class="preset-btn" data-preset-id="${id}"
+      <button type="button" class="preset-btn edge-shimmer-surface" data-preset-id="${id}"
         aria-label="Apply ${escapeHTML(preset.name)} to ${escapeHTML(getDisciplineLabel(state.discipline))}. Press and hold to save the current Settings values into this shared preset template.">
         <strong>${escapeHTML(preset.emoji)} ${escapeHTML(preset.name)}</strong>
         <span>${preset.rounds} rounds · ${formatPresetDuration(preset.work)} : ${formatPresetDuration(preset.rest)}</span>
@@ -3252,16 +3866,12 @@
   function applyPreset(name) {
     const preset = state.quickPresets[name];
     if (!preset) return;
-    state.config = {
-      rounds: preset.rounds,
-      work: preset.work,
-      rest: preset.rest,
-      gap: preset.gap,
-      rate: preset.rate
-    };
     ['rounds','work','rest','gap','rate'].forEach(key => {
-      document.getElementById(`cfg-${key}`).value = state.config[key];
+      const field = document.getElementById(`cfg-${key}`);
+      if (field) field.value = preset[key];
     });
+    // saveConfig compares against the previous config and animates only values
+    // that actually changed in the selected preset.
     saveConfig();
   }
 
