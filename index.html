@@ -5,8 +5,11 @@
     COACH — Strike Caller
     Single-file application map:
       CSS 01–11e Design tokens, components, responsive layouts and shared motion systems
-      HTML       Training view, Customize view and completion modal
+        CSS 02   Fixed bottom navigation, iOS safe-area and tab semantics
+        CSS 04a  Callout execution-gap fill and countdown label
+      HTML       Training view, Customize view, bottom navigation and completion modal
       JS 01–14   Utilities, defaults, state, shared motion helpers, deadline timer, editors and data
+        JS 07a   Execution-gap progress clock, pause/resume and callout display
 
     Editing guide:
       - Change colors, typography and shared sizing in the :root tokens.
@@ -21,6 +24,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta id="meta-theme-color" name="theme-color" content="#FAF8F5" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="COACH" />
   <title>COACH — Strike Caller</title>
@@ -67,6 +71,7 @@
       --settings-fold-duration: 260ms;
       --edge-shimmer-duration: 8.5s;
       --edge-shimmer-width: 1px;
+      --bottom-nav-reserve: 72px;
 
       /* Shared ring size limits; viewport-based constraints remain responsive. */
       --ring-collapsed-max: 200px;
@@ -173,15 +178,17 @@
       --ink-muted: #9CA3AF;
       --border: rgba(255, 255, 255, 0.08);
 
-      /* Exact RGB-inverted accents of Light Mode */
-      --coral: #008597;      /* invert(#FF7A68) -> Cyan-Teal */
+      /* Dark-mode semantic accents: cyan for brand/work, coral for recovery. */
+      --coral: #008597;
       --coral-soft: rgba(0, 133, 151, 0.18);
-      --sage: #B3507D;       /* invert(#4CAF82) -> Berry-Rose */
-      --sage-soft: rgba(179, 80, 125, 0.18);
+      --sage: #FF7A68;
+      --sage-soft: rgba(255, 122, 104, 0.18);
       --sky: #A4642A;        /* invert(#5B9BD5) -> Warm Bronze */
       --sky-soft: rgba(164, 100, 42, 0.18);
-      --amber: #0A59DC;      /* invert(#F5A623) -> Cobalt Blue */
-      --amber-soft: rgba(10, 89, 220, 0.18);
+      --amber: #F5A623;
+      --amber-soft: rgba(245, 166, 35, 0.18);
+      --cobalt: #0A59DC;      /* inverted amber(#F5A623) -> Cobalt Blue */
+      --cobalt-soft: rgba(10, 89, 220, 0.18);
 
       --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
       --shadow-paused: 0 10px 24px rgba(0, 0, 0, 0.45);
@@ -214,7 +221,7 @@
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      padding: calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(26px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+      padding: calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(var(--bottom-nav-reserve) + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
     }
 
     /* =====================================================================
@@ -251,15 +258,41 @@
       box-shadow: none;
     }
 
+    /* Fixed bottom navigation: safe-area padding keeps it above the iOS home
+       indicator in standalone mode and clear of the browser viewport edge. */
     .main-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      z-index: 80;
       display: flex;
       justify-content: center;
       align-items: center;
-      margin: 0 auto 18px;
-      width: 100%;
+      width: min(100%, 480px);
+      margin: 0;
+      padding: 8px calc(20px + env(safe-area-inset-right))
+        calc(8px + env(safe-area-inset-bottom))
+        calc(20px + env(safe-area-inset-left));
+      transform: translateX(-50%);
+      border-top: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      box-shadow: 0 -12px 30px color-mix(in srgb, var(--ink) 7%, transparent);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      backdrop-filter: blur(20px) saturate(145%);
     }
-    .main-nav .nav-pills { max-width: none; width: 100%; justify-content: center; }
-    .main-nav .nav-pill { flex: 1; }
+    .main-nav .nav-pills {
+      width: 100%;
+      max-width: none;
+      min-height: 52px;
+      justify-content: center;
+    }
+    .main-nav .nav-pill {
+      display: flex;
+      flex: 1;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+    }
 
     .view { display: none; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
 
@@ -504,6 +537,55 @@
       transform: translateY(-2px);
     }
 
+    /* ---------------------------------------------------------------------
+       04a. Execution-gap callout progress
+       The fill drains smoothly without changing the callout geometry.
+       --------------------------------------------------------------------- */
+    .callout-gap-fill {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg,
+        color-mix(in srgb, var(--session-phase) 17%, transparent),
+        color-mix(in srgb, var(--session-phase) 10%, transparent));
+      opacity: 0;
+      transform: scaleX(var(--gap-progress, 0));
+      transform-origin: left center;
+      pointer-events: none;
+      will-change: transform;
+      transition: opacity 160ms ease;
+    }
+    .callout-area.gap-active .callout-gap-fill { opacity: 1; }
+
+    .callout-area .combo-text {
+      position: relative;
+      z-index: 1;
+      max-width: 100%;
+    }
+
+    .gap-timer {
+      position: absolute;
+      left: 12px;
+      bottom: 7px;
+      z-index: 1;
+      padding: 2px 6px;
+      border-radius: var(--radius-pill);
+      background: color-mix(in srgb, var(--surface) 52%, transparent);
+      color: color-mix(in srgb, var(--ink-muted) 82%, var(--session-phase));
+      font-size: .64rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .025em;
+      line-height: 1.2;
+      pointer-events: none;
+    }
+    .gap-timer[hidden] { display: none !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .callout-gap-fill { transition: none; }
+    }
+
     .combo-text {
       font-size: 1.42rem;
       font-weight: 800;
@@ -580,23 +662,51 @@
     .settings-action-btn.danger { color:#C7473A; border-color:rgba(199,71,58,.35); background:rgba(199,71,58,.07); }
     .preset-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
     .preset-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
       min-width: 0;
-      min-height: 68px;
-      padding: 12px;
+      min-height: 112px;
+      padding: 14px 16px;
       overflow-wrap: anywhere;
       text-align: left;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-xl);
+      background: var(--surface);
       color: var(--ink);
+      box-shadow: var(--shadow-card);
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
       touch-action: manipulation;
+      transition: transform 180ms var(--motion-spring), border-color var(--motion-smooth) ease,
+        background-color var(--motion-smooth) ease, box-shadow var(--motion-smooth) ease;
     }
-    .preset-btn strong { display:block; font-size:.86rem; margin-bottom:4px; }
-    .preset-btn span { color:var(--ink-muted); font-size:.72rem; }
+    .preset-btn:active { transform: scale(.97); }
+    .preset-icon {
+      display: flex;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background: var(--coral-soft);
+      color: var(--coral);
+      font-size: 1.2rem;
+    }
+    .preset-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .preset-btn strong { display: block; font-size: .86rem; line-height: 1.2; }
+    .preset-btn .preset-details { color: var(--ink-muted); font-size: .72rem; line-height: 1.3; }
+    .routine-card:hover,
+    .preset-btn:hover {
+      border-color: color-mix(in srgb, var(--coral) 28%, var(--border));
+      box-shadow: 0 10px 26px rgba(30, 32, 37, 0.08);
+      transform: none;
+    }
     .data-status { color:var(--ink-muted); font-size:.76rem; line-height:1.5; margin-top:10px; }
     .data-status:empty {
       display: none;
@@ -893,7 +1003,7 @@
       letter-spacing: 0.4px;
     }
 
-    .lifetime-note {
+    .total-rounds-note {
       font-size: 0.82rem;
       font-weight: 600;
       color: var(--ink-muted);
@@ -1034,7 +1144,7 @@
         padding-left: calc(clamp(12px, 4vw, 18px) + env(safe-area-inset-left));
         padding-right: calc(clamp(12px, 4vw, 18px) + env(safe-area-inset-right));
         padding-top: calc(12px + env(safe-area-inset-top));
-        padding-bottom: calc(14px + env(safe-area-inset-bottom));
+        padding-bottom: calc(var(--bottom-nav-reserve) + env(safe-area-inset-bottom));
       }
 
       .top-meta-row { gap: 8px; align-items: center; }
@@ -1158,9 +1268,8 @@
     @media (max-width: 600px) and (max-height: 720px) {
       body.routine-view-active .app-shell {
         padding-top: calc(8px + env(safe-area-inset-top));
-        padding-bottom: calc(8px + env(safe-area-inset-bottom));
+        padding-bottom: calc(var(--bottom-nav-reserve) + env(safe-area-inset-bottom));
       }
-      .main-nav { margin-bottom: 10px; }
       #view-train .routine-grid { margin-bottom: 10px; }
       #view-train .session-card.is-collapsed .ring-wrap {
         width: min(46vw, var(--ring-collapsed-max));
@@ -1268,9 +1377,8 @@
     @media (orientation: landscape) and (max-height: 500px) {
       .app-shell {
         padding-top: calc(6px + env(safe-area-inset-top));
-        padding-bottom: calc(6px + env(safe-area-inset-bottom));
+        padding-bottom: calc(var(--bottom-nav-reserve) + env(safe-area-inset-bottom));
       }
-      .main-nav { margin-bottom: 4px; }
       .top-meta-row { margin-bottom: 4px; }
       .routine-grid { margin-bottom: 6px; gap: 8px; }
       .routine-card { min-height: 70px; padding: 7px 9px; }
@@ -1351,7 +1459,7 @@
        08. Presets, collapsible settings and interaction polish
        ===================================================================== */
     .preset-btn strong,
-    .preset-btn span { overflow-wrap: anywhere; }
+    .preset-btn .preset-details { overflow-wrap: anywhere; }
     .preset-btn:focus-visible {
       outline: 3px solid color-mix(in srgb, var(--coral) 55%, transparent);
       outline-offset: 3px;
@@ -2149,14 +2257,18 @@
 
 <div class="app-shell">
   <nav class="main-nav" aria-label="Main navigation">
-    <div class="nav-pills" data-active="train">
-      <button class="nav-pill active" id="tab-train" onclick="switchView('train')">Training</button>
-      <button class="nav-pill" id="tab-setup" onclick="switchView('setup')">Customize</button>
+    <div class="nav-pills" role="tablist" aria-label="Main sections" data-active="train">
+      <button class="nav-pill active" id="tab-train" type="button" role="tab"
+        aria-controls="view-train" aria-selected="true" tabindex="0"
+        onclick="switchView('train')">Training</button>
+      <button class="nav-pill" id="tab-setup" type="button" role="tab"
+        aria-controls="view-setup" aria-selected="false" tabindex="-1"
+        onclick="switchView('setup')">Customize</button>
     </div>
   </nav>
 
   <!-- ROUTINE VIEW -->
-  <section id="view-train" class="view active">
+  <section id="view-train" class="view active" role="tabpanel" aria-labelledby="tab-train">
 
     <!-- SESSION CARD VIEW -->
     <div class="session-card is-collapsed edge-shimmer-surface" id="session-card" role="button" tabindex="0"
@@ -2183,7 +2295,9 @@
       </div>
 
       <div id="callout-area" class="callout-area edge-shimmer-surface">
+        <div id="callout-gap-fill" class="callout-gap-fill" aria-hidden="true"></div>
         <div id="combo-text" class="combo-text">Tap Start Training</div>
+        <div id="gap-timer" class="gap-timer" role="timer" aria-live="off" hidden></div>
       </div>
     </div>
 
@@ -2193,7 +2307,7 @@
         <h2 class="section-title">Select a discipline</h2>
         <p class="section-heading-subtitle">Then start your session</p>
       </div>
-      <p class="streak-pill" id="lifetime-subtitle">0 lifetime rounds</p>
+      <p class="streak-pill" id="total-rounds-subtitle">0 total rounds</p>
     </div>
 
     <div class="routine-grid">
@@ -2230,7 +2344,7 @@
   </section>
 
   <!-- CUSTOMIZE VIEW -->
-  <section id="view-setup" class="view">
+  <section id="view-setup" class="view" role="tabpanel" aria-labelledby="tab-setup">
 
     <!-- Customize: reusable workout presets. -->
     <div class="settings-card edge-shimmer-surface">
@@ -2358,7 +2472,7 @@
       </div>
     </div>
 
-    <div class="lifetime-note" id="sum-lifetime">Total lifetime rounds: 3</div>
+    <div class="total-rounds-note" id="sum-total-rounds">Total rounds: 3</div>
     <button class="btn-main accent-action edge-shimmer-surface summary-done-button" onclick="closeSummary()">Done</button>
   </div>
 </div>
@@ -2685,7 +2799,11 @@
     phaseDeadline: null,
     phaseWarningPlayed: false,
     timerId: null,
-    gapId: null,
+    gapDeadline: null,
+    gapRemainingMs: 0,
+    gapDurationMs: 0,
+    gapFrameId: null,
+    gapLastDisplay: '',
     wakeLock: null,
     combos: [...(initialCombosByDiscipline[savedDiscipline] || PRESETS.kickboxing)],
     config: { ...initialConfigsByDiscipline[savedDiscipline] },
@@ -2842,8 +2960,8 @@
       state.stats.streak = 0;
       localStorage.setItem('sc_stats', JSON.stringify(state.stats));
     }
-    const lifetime = document.getElementById('lifetime-subtitle');
-    if (lifetime) lifetime.textContent = `${state.stats.totalRounds} lifetime rounds`;
+    const totalRoundsBadge = document.getElementById('total-rounds-subtitle');
+    if (totalRoundsBadge) totalRoundsBadge.textContent = `${state.stats.totalRounds} total rounds`;
   }
 
   function recordCompletedSession() {
@@ -2885,7 +3003,7 @@
     document.getElementById('sum-streak').textContent = state.stats.streak;
     document.getElementById('sum-rounds').textContent = sessionRounds;
     document.getElementById('sum-mins').textContent = Math.max(1, Math.round(sessionSecs / 60));
-    document.getElementById('sum-lifetime').textContent = `Total lifetime rounds: ${state.stats.totalRounds}`;
+    document.getElementById('sum-total-rounds').textContent = `Total rounds: ${state.stats.totalRounds}`;
     document.getElementById('summary-modal').classList.add('open');
   }
 
@@ -2959,10 +3077,132 @@
     area.classList.add('cue-change');
   }
 
-  function speakCombo(text) {
-    window.speechSynthesis.cancel();
-    clearTimeout(state.gapId);
+  /* =====================================================================
+     07a. Execution-gap progress clock
+     A wall-clock deadline drives both the numeric display and the smooth
+     background drain. rAF naturally catches up after iOS suspends the page.
+     ===================================================================== */
+  let speechCueToken = 0;
 
+  function renderExecutionGap(remainingMs) {
+    const area = document.getElementById('callout-area');
+    const timer = document.getElementById('gap-timer');
+    if (!area || !timer || state.gapDurationMs <= 0) return;
+
+    const remaining = Math.max(0, Math.min(state.gapDurationMs, remainingMs));
+    const progress = remaining / state.gapDurationMs;
+    area.style.setProperty('--gap-progress', progress.toFixed(4));
+    area.classList.toggle('gap-active', remaining > 0);
+    timer.hidden = remaining <= 0;
+
+    const tenths = Math.ceil(remaining / 100);
+    const display = `${(tenths / 10).toFixed(1)}s`;
+    if (state.gapLastDisplay !== display) {
+      timer.textContent = display;
+      timer.setAttribute('aria-label', `${(tenths / 10).toFixed(1)} seconds remaining`);
+      state.gapLastDisplay = display;
+    }
+  }
+
+  function cancelExecutionGap() {
+    if (state.gapFrameId !== null) cancelAnimationFrame(state.gapFrameId);
+    state.gapFrameId = null;
+    state.gapDeadline = null;
+    state.gapRemainingMs = 0;
+    state.gapDurationMs = 0;
+    state.gapLastDisplay = '';
+
+    const area = document.getElementById('callout-area');
+    const timer = document.getElementById('gap-timer');
+    if (area) {
+      area.classList.remove('gap-active');
+      area.style.removeProperty('--gap-progress');
+    }
+    if (timer) {
+      timer.hidden = true;
+      timer.textContent = '';
+      timer.removeAttribute('aria-label');
+    }
+  }
+
+  function pauseExecutionGap() {
+    if (state.gapDeadline !== null) {
+      state.gapRemainingMs = Math.max(0, state.gapDeadline - Date.now());
+      state.gapDeadline = null;
+    }
+    if (state.gapFrameId !== null) cancelAnimationFrame(state.gapFrameId);
+    state.gapFrameId = null;
+
+    if (state.gapDurationMs <= 0 || state.gapRemainingMs <= 0) {
+      cancelExecutionGap();
+      return;
+    }
+    renderExecutionGap(state.gapRemainingMs);
+  }
+
+  function tickExecutionGap() {
+    state.gapFrameId = null;
+    if (!state.running || state.phase !== 'WORK') {
+      pauseExecutionGap();
+      return;
+    }
+
+    const remaining = Math.max(0, (state.gapDeadline ?? Date.now()) - Date.now());
+    state.gapRemainingMs = remaining;
+    if (remaining <= 0) {
+      cancelExecutionGap();
+      if (state.running && state.phase === 'WORK') {
+        if (getPhaseRemainingMs() <= 0) tickWorkout();
+        else triggerNextCombo();
+      }
+      return;
+    }
+
+    renderExecutionGap(remaining);
+    state.gapFrameId = requestAnimationFrame(tickExecutionGap);
+  }
+
+  function startExecutionGap() {
+    cancelExecutionGap();
+    if (!state.running || state.phase !== 'WORK') return;
+
+    const duration = Math.max(0, Number(state.config.gap) || 0) * 1000;
+    if (duration <= 0) {
+      if (getPhaseRemainingMs() > 0) triggerNextCombo();
+      else tickWorkout();
+      return;
+    }
+
+    state.gapDurationMs = duration;
+    state.gapRemainingMs = duration;
+    state.gapDeadline = Date.now() + duration;
+    const area = document.getElementById('callout-area');
+    if (area) area.classList.add('gap-active');
+    renderExecutionGap(duration);
+    state.gapFrameId = requestAnimationFrame(tickExecutionGap);
+  }
+
+  function resumeExecutionGap() {
+    if (state.gapDurationMs <= 0 || state.gapRemainingMs <= 0) return false;
+    state.gapDeadline = Date.now() + state.gapRemainingMs;
+    const area = document.getElementById('callout-area');
+    if (area) area.classList.add('gap-active');
+    renderExecutionGap(state.gapRemainingMs);
+    state.gapFrameId = requestAnimationFrame(tickExecutionGap);
+    return true;
+  }
+
+  function cancelSpeechCue() {
+    speechCueToken++;
+    const area = document.getElementById('callout-area');
+    if (area) area.classList.remove('speaking');
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+  }
+
+  function speakCombo(text) {
+    cancelSpeechCue();
+    cancelExecutionGap();
+    const cueToken = speechCueToken;
     const area = document.getElementById('callout-area');
     setCalloutText(text);
     area.classList.add('speaking');
@@ -2970,15 +3210,17 @@
     const utter = new SpeechSynthesisUtterance(text);
     utter.rate = parseFloat(state.config.rate) || DEFAULT_TRAINING_CONFIG.rate;
     utter.pitch = 1.02;
+    let cueFinished = false;
 
-    utter.onend = () => {
+    const finishCue = () => {
+      if (cueFinished || cueToken !== speechCueToken) return;
+      cueFinished = true;
       area.classList.remove('speaking');
-      if (!state.running || state.phase !== 'WORK') return;
-      state.gapId = setTimeout(() => {
-        if (state.running && state.phase === 'WORK') triggerNextCombo();
-      }, state.config.gap * 1000);
+      if (state.running && state.phase === 'WORK') startExecutionGap();
     };
 
+    utter.onend = finishCue;
+    utter.onerror = finishCue;
     window.speechSynthesis.speak(utter);
   }
 
@@ -3153,9 +3395,9 @@
             finished = true;
             break;
           }
-          window.speechSynthesis.cancel();
-          clearTimeout(state.gapId);
           state.phase = 'REST';
+          cancelExecutionGap();
+          cancelSpeechCue();
           setPhaseClock(state.config.rest, transitionDeadline);
           lastTransition = 'REST';
           phaseChanged = true;
@@ -3212,12 +3454,12 @@
       state.phaseDeadline = null;
       state.running = false;
       clearInterval(state.timerId);
-      clearTimeout(state.gapId);
-      window.speechSynthesis.cancel();
+      pauseExecutionGap();
+      cancelSpeechCue();
       if (state.phase === 'STARTING') pauseCountdownRingAnimation();
+      // Pausing preserves the card's current expanded/collapsed state.
       btn.textContent = 'Resume';
       btn.classList.add('paused');
-      document.getElementById('view-train').classList.add('session-mode');
       updateUI();
       return;
     }
@@ -3232,12 +3474,15 @@
       updateUI();
       startCountdownRingAnimation();
     } else {
+      // Resume also uses the shared coordinator. If the card was collapsed
+      // while paused, it expands with the full coordinated animation.
+      setSessionCardExpanded(true);
       state.running = true;
       state.phaseDeadline = Date.now() + state.phaseRemainingMs;
       if (state.phase === 'STARTING') {
         if (state.phaseRemainingMs <= 0) tickWorkout();
         else startCountdownRingAnimation(true);
-      } else if (state.phase === 'WORK') {
+      } else if (state.phase === 'WORK' && !resumeExecutionGap()) {
         triggerNextCombo();
       }
       updateUI();
@@ -3246,7 +3491,7 @@
     requestWakeLock();
     btn.textContent = 'Pause';
     btn.classList.remove('paused');
-    document.getElementById('view-train').classList.add('session-mode');
+    // setSessionCardExpanded() owns the session-mode class and card state.
     startWorkoutTicker();
   }
 
@@ -3260,7 +3505,8 @@
     state.timeLeft = state.config.work;
     state.totalPhaseTime = state.config.work;
     clearInterval(state.timerId);
-    clearTimeout(state.gapId);
+    cancelExecutionGap();
+    cancelSpeechCue();
     cancelCountdownRingAnimation();
     document.getElementById('view-train').classList.remove('session-mode');
     setSessionCardExpanded(true);
@@ -3285,8 +3531,8 @@
     state.totalPhaseTime = state.config.work;
     state.phaseWarningPlayed = false;
     clearInterval(state.timerId);
-    clearTimeout(state.gapId);
-    window.speechSynthesis.cancel();
+    cancelExecutionGap();
+    cancelSpeechCue();
     cancelCountdownRingAnimation();
     setCalloutText(`${getDisciplineLabel(state.discipline)} Ready`);
     const btn = document.getElementById('btn-main');
@@ -3390,11 +3636,15 @@
      09. Navigation and discipline selection
      ===================================================================== */
   function switchView(viewName) {
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
     document.querySelectorAll('.nav-pills').forEach(nav => { nav.dataset.active = viewName; });
+    document.querySelectorAll('.nav-pill').forEach(tab => {
+      const isActive = tab.id === `tab-${viewName}`;
+      tab.classList.toggle('active', isActive);
+      tab.setAttribute('aria-selected', String(isActive));
+      tab.tabIndex = isActive ? 0 : -1;
+    });
     document.getElementById(`view-${viewName}`).classList.add('active');
-    document.getElementById(`tab-${viewName}`).classList.add('active');
 
     // Lock the viewport only on Training; Customize remains page-scrollable.
     const isTraining = viewName === 'train';
@@ -3728,8 +3978,11 @@
     grid.innerHTML = Object.entries(presets).map(([id, preset]) => `
       <button type="button" class="preset-btn edge-shimmer-surface" data-preset-id="${id}"
         aria-label="Apply ${escapeHTML(preset.name)} to ${escapeHTML(getDisciplineLabel(state.discipline))}. Press and hold to save the current Settings values into this shared preset template.">
-        <strong>${escapeHTML(preset.emoji)} ${escapeHTML(preset.name)}</strong>
-        <span>${preset.rounds} rounds · ${formatPresetDuration(preset.work)} : ${formatPresetDuration(preset.rest)}</span>
+        <span class="preset-icon" aria-hidden="true">${escapeHTML(preset.emoji)}</span>
+        <span class="preset-copy">
+          <strong>${escapeHTML(preset.name)}</strong>
+          <span class="preset-details">${preset.rounds} rounds · ${formatPresetDuration(preset.work)} : ${formatPresetDuration(preset.rest)}</span>
+        </span>
       </button>
     `).join('');
   }
