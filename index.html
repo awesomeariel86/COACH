@@ -7,7 +7,7 @@
       CSS 01–11e Design tokens, semantic phase colors, components and shared motion systems
         CSS 04a  Callout execution-gap fill and countdown label
       HTML       Training view, Customize view and completion modal
-      JS 01–14   Utilities, defaults, state, shared motion helpers, deadline timer, editors and data
+      JS 01–14   Utilities, defaults, state, theme preference, shared motion, timer, editors and data
         JS 07a   Execution-gap progress clock, pause/resume and callout display
 
     Editing guide:
@@ -18,7 +18,8 @@
       - Change behavior in the numbered JavaScript sections.
       - Keep dynamic user-entered text passed through escapeHTML().
 
-    Keep the file self-contained for simple GitHub Pages deployment.
+    Deploy index.html with manifest.json, sw.js, apple-touch-icon.png and the icons/ folder.
+    Keep the app framework-free and deployable as static GitHub Pages assets.
   -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -28,9 +29,11 @@
   <meta name="apple-mobile-web-app-title" content="COACH" />
   <title>COACH — Strike Caller</title>
 
+  <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%23FF7A68'/%3E%3Ccircle cx='60' cy='60' r='32' fill='none' stroke='%23FFFFFF' stroke-width='10' stroke-linecap='round' stroke-dasharray='150 60'/%3E%3Ccircle cx='60' cy='60' r='10' fill='%23FFFFFF'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon-48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
 
   <style>
     :root {
@@ -438,7 +441,7 @@
       flex: 0 0 auto;
       transition: background-color var(--motion-control-duration) ease, color var(--motion-control-duration) ease;
     }
-    .routine-icon--kickboxing { background: var(--cobalt-soft); color: var(--cobalt); }
+    .routine-icon--kickboxing { background: var(--sky-soft); color: var(--sky); }
     .routine-icon--boxing { background: var(--sage-soft); color: var(--sage); }
     .routine-icon--muaythai { background: var(--amber-soft); color: var(--amber); }
 
@@ -815,7 +818,20 @@
     .setting-row:first-of-type { padding-top: 0; }
 
     .setting-label { font-size: var(--type-body); font-weight: 600; }
+    #pwa-install-button[hidden] { display: none; }
     .setting-desc { font-size: var(--type-caption); color: var(--ink-muted); }
+    .theme-mode-select {
+      flex: 0 0 auto;
+      min-width: 112px;
+      max-width: 46%;
+      padding: 10px 30px 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 700;
+    }
 
     input[type="number"] {
       width: 76px;
@@ -1075,10 +1091,10 @@
     }
 
     .summary-routine-icon.summary-routine-icon--kickboxing {
-      color: var(--cobalt);
-      background: linear-gradient(145deg, var(--cobalt-soft), var(--surface-soft));
-      border-color: color-mix(in srgb, var(--cobalt) 24%, var(--border));
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.36), 0 8px 20px color-mix(in srgb, var(--cobalt) 10%, transparent);
+      color: var(--sky);
+      background: linear-gradient(145deg, var(--sky-soft), var(--surface-soft));
+      border-color: color-mix(in srgb, var(--sky) 24%, var(--border));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.36), 0 8px 20px color-mix(in srgb, var(--sky) 10%, transparent);
     }
     .summary-routine-icon.summary-routine-icon--boxing {
       color: var(--sage);
@@ -1170,9 +1186,17 @@
       text-transform: uppercase;
       overflow-wrap: anywhere;
     }
-    #sum-mins-card {
+    #sum-discipline-rounds-card.summary-stat-card--kickboxing {
       --summary-total-color: var(--sky);
       --summary-total-soft: var(--sky-soft);
+    }
+    #sum-discipline-rounds-card.summary-stat-card--boxing {
+      --summary-total-color: var(--sage);
+      --summary-total-soft: var(--sage-soft);
+    }
+    #sum-discipline-rounds-card.summary-stat-card--muaythai {
+      --summary-total-color: var(--amber);
+      --summary-total-soft: var(--amber-soft);
     }
     #sum-rounds-card {
       --summary-total-color: var(--cobalt);
@@ -2861,6 +2885,35 @@
       <div id="combo-list" class="combo-pills"></div>
     </div>
 
+    <!-- Customize: color appearance preference. -->
+    <div class="settings-card edge-shimmer-surface">
+      <h2>Appearance</h2>
+      <p class="section-subtitle section-subtitle--spaced">Choose a theme or automatically match your device settings.</p>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Color theme</div>
+          <div class="setting-desc" id="theme-mode-description">System follows your device appearance.</div>
+        </div>
+        <select id="theme-mode" class="theme-mode-select" onchange="setThemeMode(this.value)" aria-label="Color theme" aria-describedby="theme-mode-description">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Customize: installation and offline readiness. -->
+    <div class="settings-card edge-shimmer-surface">
+      <h2>Install COACH</h2>
+      <p class="section-subtitle section-subtitle--spaced">Install COACH for a focused, app-like experience. Offline access is prepared after the first successful online visit.</p>
+      <div class="settings-actions">
+        <button class="settings-action-btn accent-action edge-shimmer-surface" id="pwa-install-button" type="button" hidden>Install COACH</button>
+      </div>
+      <p class="settings-section-note" id="pwa-status" role="status" aria-live="polite">Checking offline availability…</p>
+      <p class="settings-section-note" id="pwa-install-help">On iPhone or iPad, open this page in Safari, tap Share, then choose Add to Home Screen. Keep “Open as Web App” enabled if Safari offers the option.</p>
+      <p class="settings-section-note">COACH requests a screen wake lock where supported. For the most reliable timer, bell and spoken cues, keep COACH open in the foreground. iOS may suspend web-app JavaScript and audio when the app is backgrounded or the device locks; elapsed time is corrected when you return, but missed cues are not replayed.</p>
+    </div>
+
     <!-- Customize: backup, restore and destructive data actions. -->
     <div class="settings-card danger-zone edge-shimmer-surface">
       <h2>Data Management</h2>
@@ -2870,12 +2923,11 @@
         <button class="settings-action-btn" onclick="document.getElementById('import-data-file').click()">Import Backup</button>
         <input class="file-hidden" type="file" id="import-data-file" accept="application/json,.json" onchange="importAppData(event)" />
       </div>
-         <h2></h2>
-            <h2>Delete All Data</h2>
+      <h2>Delete All Data</h2>
       <div class="settings-actions">
         <p class="settings-section-note">Permanently erase all data saved. This cannot be undone. Export a backup first if you may want your data later.</p>
         <button class="settings-action-btn danger" onclick="deleteAllAppData()">Delete All Data</button>
-        </div>
+      </div>
     </div>
   </section>
 </div>
@@ -2904,13 +2956,13 @@
           <span class="summary-stat-value" id="sum-duration">10:24</span>
           <span class="summary-stat-label" id="sum-duration-label">Session time</span>
         </div>
-        <div class="summary-stat-card is-interactive" id="sum-mins-card"
+        <div class="summary-stat-card is-interactive" id="sum-discipline-rounds-card"
           role="button" tabindex="0" aria-pressed="false"
-          aria-label="Show total work minutes"
-          onclick="toggleSummaryMetricView('work')"
-          onkeydown="handleSummaryMetricKeydown(event, 'work')">
-          <span class="summary-stat-value" id="sum-mins">9</span>
-          <span class="summary-stat-label" id="sum-mins-label">Work mins</span>
+          aria-label="Show total Kickboxing rounds"
+          onclick="toggleSummaryMetricView('disciplineRounds')"
+          onkeydown="handleSummaryMetricKeydown(event, 'disciplineRounds')">
+          <span class="summary-stat-value" id="sum-discipline-rounds">3</span>
+          <span class="summary-stat-label" id="sum-discipline-rounds-label">Kickboxing rounds</span>
         </div>
         <div class="summary-stat-card is-interactive" id="sum-rounds-card"
           role="button" tabindex="0" aria-pressed="false"
@@ -2941,13 +2993,93 @@
 
 <script>
   /* =====================================================================
-     01. Service worker
+     01. PWA registration and installation
      ===================================================================== */
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
+  let deferredInstallPrompt = null;
+
+  function updatePwaStatus(message) {
+    const status = document.getElementById('pwa-status');
+    if (status && message) status.textContent = message;
   }
+
+  function isStandaloneApp() {
+    const standaloneMode = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+    return Boolean(standaloneMode || navigator.standalone === true);
+  }
+
+  function refreshPwaStatus() {
+    if (!navigator.onLine) {
+      updatePwaStatus('You are offline. COACH will use its saved app copy when available.');
+    } else if (!('serviceWorker' in navigator)) {
+      updatePwaStatus('Offline caching is not supported in this browser.');
+    } else if (navigator.serviceWorker.controller) {
+      updatePwaStatus('Offline app shell is active. Open COACH online once before relying on offline access.');
+    } else {
+      updatePwaStatus('Preparing offline access. Keep this page open until the service worker finishes installing.');
+    }
+  }
+
+  function setupPWA() {
+    const installButton = document.getElementById('pwa-install-button');
+    const installHelp = document.getElementById('pwa-install-help');
+
+    if (isStandaloneApp() && installHelp) {
+      installHelp.textContent = 'COACH is running as an installed web app.';
+    }
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.addEventListener('controllerchange', refreshPwaStatus);
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
+          .then(() => navigator.serviceWorker.ready)
+          .then(refreshPwaStatus)
+          .catch(error => {
+            console.warn('COACH offline setup could not be completed:', error);
+            updatePwaStatus('Offline setup could not start. Reopen COACH while connected to the internet.');
+          });
+      }, { once: true });
+    } else {
+      updatePwaStatus('Offline installation requires HTTPS (GitHub Pages provides this automatically).');
+    }
+
+    window.addEventListener('online', refreshPwaStatus);
+    window.addEventListener('offline', refreshPwaStatus);
+
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      if (installButton) installButton.hidden = false;
+    });
+
+    if (installButton) {
+      installButton.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        installButton.hidden = true;
+        try {
+          await promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
+          updatePwaStatus(choice.outcome === 'accepted'
+            ? 'COACH was added to your apps.'
+            : 'Installation was dismissed. You can install COACH later from your browser menu.');
+        } catch (error) {
+          console.warn('COACH install prompt failed:', error);
+          updatePwaStatus('Use your browser menu to install COACH.');
+        }
+      });
+    }
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      if (installButton) installButton.hidden = true;
+      updatePwaStatus('COACH was installed successfully.');
+    });
+
+    refreshPwaStatus();
+  }
+
+  setupPWA();
 
   // Escape dynamic text before inserting it into HTML templates.
   function escapeHTML(value) {
@@ -3245,8 +3377,10 @@
   });
 
   const savedStats = readStoredJSON('sc_stats', {}) || {};
+  const savedThemeMode = localStorage.getItem('sc_theme');
   let state = {
     running: false,
+    theme: ['system', 'light', 'dark'].includes(savedThemeMode) ? savedThemeMode : 'system',
     phase: 'READY',
     discipline: savedDiscipline,
     comboEditorDiscipline: savedDiscipline,
@@ -3600,7 +3734,7 @@
   let summaryCloseTimer = null;
   const summaryMetricDelays = {
     duration: null,
-    work: null,
+    disciplineRounds: null,
     rounds: null
   };
 
@@ -3612,9 +3746,10 @@
 
   const summaryMetricStates = {
     duration: { sessionValue: 0, totalValue: 0, currentValue: 0, showingTotal: false, frame: null },
-    work: { sessionValue: 0, totalValue: 0, currentValue: 0, showingTotal: false, frame: null },
+    disciplineRounds: { sessionValue: 0, totalValue: 0, currentValue: 0, showingTotal: false, frame: null },
     rounds: { sessionValue: 0, totalValue: 0, currentValue: 0, showingTotal: false, frame: null }
   };
+  let summaryDisciplineLabel = getDisciplineLabel(state.discipline);
 
   const summaryMetricConfig = {
     duration: {
@@ -3627,15 +3762,15 @@
       sessionAria: 'Show total session time',
       totalAria: 'Show session time for this session'
     },
-    work: {
-      valueId: 'sum-mins',
-      labelId: 'sum-mins-label',
-      cardId: 'sum-mins-card',
-      sessionLabel: 'Work mins',
-      totalLabel: 'Total work mins',
+    disciplineRounds: {
+      valueId: 'sum-discipline-rounds',
+      labelId: 'sum-discipline-rounds-label',
+      cardId: 'sum-discipline-rounds-card',
+      sessionLabel: () => `${summaryDisciplineLabel} rounds`,
+      totalLabel: () => `Total ${summaryDisciplineLabel} rounds`,
       format: value => String(Math.round(value)),
-      sessionAria: 'Show total work minutes',
-      totalAria: 'Show work minutes for this session'
+      sessionAria: () => `Show total ${summaryDisciplineLabel} rounds`,
+      totalAria: () => `Show ${summaryDisciplineLabel} rounds for this session`
     },
     rounds: {
       valueId: 'sum-rounds',
@@ -3678,10 +3813,14 @@
     if (!value || !label || !card) return;
 
     value.textContent = config.format(metricState.sessionValue);
-    label.textContent = config.sessionLabel;
+    label.textContent = resolveSummaryMetricCopy(config.sessionLabel);
     card.classList.remove('is-total-stat');
     card.setAttribute('aria-pressed', 'false');
-    card.setAttribute('aria-label', config.sessionAria);
+    card.setAttribute('aria-label', resolveSummaryMetricCopy(config.sessionAria));
+  }
+
+  function resolveSummaryMetricCopy(copy) {
+    return typeof copy === 'function' ? copy() : copy;
   }
 
   function setSummaryMetricView(metric, showTotal, animate = true) {
@@ -3703,8 +3842,12 @@
     if (!value || !label || !card) return;
 
     card.setAttribute('aria-pressed', String(metricState.showingTotal));
-    card.setAttribute('aria-label', metricState.showingTotal ? config.totalAria : config.sessionAria);
-    label.textContent = metricState.showingTotal ? config.totalLabel : config.sessionLabel;
+    card.setAttribute('aria-label', resolveSummaryMetricCopy(
+      metricState.showingTotal ? config.totalAria : config.sessionAria
+    ));
+    label.textContent = resolveSummaryMetricCopy(
+      metricState.showingTotal ? config.totalLabel : config.sessionLabel
+    );
     card.classList.toggle('is-total-stat', metricState.showingTotal);
 
     const targetValue = metricState.showingTotal
@@ -3755,7 +3898,7 @@
   function scheduleSummaryMetricTotals() {
     const revealDelays = {
       duration: 2500,
-      work: 3000,
+      disciplineRounds: 3000,
       rounds: 3500
     };
 
@@ -3891,16 +4034,16 @@
       const seconds = Number(session.durationSeconds ?? session.sessionDurationSeconds) || 0;
       return total + Math.max(0, seconds);
     }, 0);
-    const totalWorkSeconds = allSessions.reduce((total, session) => {
-      const seconds = Number(session.workDurationSeconds) || 0;
-      const legacyMinutes = Number(session.minutes) || 0;
-      return total + Math.max(0, seconds > 0 ? seconds : legacyMinutes * 60);
+    const disciplineLabel = getDisciplineLabel(state.discipline);
+    const totalDisciplineRounds = allSessions.reduce((total, session) => {
+      if (getDisciplineLabel(session.discipline) !== disciplineLabel) return total;
+      return total + Math.max(0, Number(session.rounds) || 0);
     }, 0);
 
     localStorage.setItem('sc_stats', JSON.stringify(state.stats));
     refreshStreakDisplay();
 
-    const disciplineLabel = getDisciplineLabel(state.discipline);
+    summaryDisciplineLabel = disciplineLabel;
     const selectedCard = document.getElementById(`card-${state.discipline}`);
     const sourceIcon = selectedCard?.querySelector('.routine-icon');
     const icon = sourceIcon?.textContent?.trim() || '🥊';
@@ -3913,13 +4056,26 @@
       routineIcon.textContent = icon;
       routineIcon.className = `summary-routine-icon${iconVariant ? ` summary-${iconVariant}` : ''}`;
     }
+    const disciplineRoundsCard = document.getElementById('sum-discipline-rounds-card');
+    if (disciplineRoundsCard) {
+      disciplineRoundsCard.classList.remove(
+        'summary-stat-card--kickboxing',
+        'summary-stat-card--boxing',
+        'summary-stat-card--muaythai'
+      );
+      if (iconVariant) {
+        disciplineRoundsCard.classList.add(
+          iconVariant.replace('routine-icon--', 'summary-stat-card--')
+        );
+      }
+    }
     if (routineName) routineName.textContent = disciplineLabel;
 
     const disciplineMessage = document.getElementById('sum-discipline-msg');
     if (disciplineMessage) disciplineMessage.textContent = 'Strong work. Another session in the books.';
 
     setSummaryMetricValues('duration', sessionDurationSeconds, totalDurationSeconds);
-    setSummaryMetricValues('work', sessionWorkMinutes, Math.round(totalWorkSeconds / 60));
+    setSummaryMetricValues('disciplineRounds', sessionRounds, totalDisciplineRounds);
     openSummarySheet(sessionRounds, state.stats.totalRounds);
   }
 
@@ -3955,34 +4111,91 @@
   }
 
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && document.getElementById('summary-modal')?.classList.contains('open')) {
+    const modal = document.getElementById('summary-modal');
+    if (!modal?.classList.contains('open')) return;
+
+    if (event.key === 'Escape') {
       event.preventDefault();
       closeSummary();
+      return;
+    }
+
+    if (event.key !== 'Tab') return;
+    const focusable = [...modal.querySelectorAll(
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )].filter(element => !element.hidden && element.getClientRects().length > 0);
+    if (!focusable.length) {
+      event.preventDefault();
+      document.getElementById('summary-sheet')?.focus();
+      return;
+    }
+
+    const activeIndex = focusable.indexOf(document.activeElement);
+    if (activeIndex === -1) {
+      event.preventDefault();
+      (event.shiftKey ? focusable[focusable.length - 1] : focusable[0]).focus();
+    } else if (event.shiftKey && activeIndex === 0) {
+      event.preventDefault();
+      focusable[focusable.length - 1].focus();
+    } else if (!event.shiftKey && activeIndex === focusable.length - 1) {
+      event.preventDefault();
+      focusable[0].focus();
     }
   });
 
   /* =====================================================================
-     06. System theme
+     06. Theme preference and system appearance
      ===================================================================== */
   const systemThemeQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
-  function applySystemTheme() {
-    const isDark = !!(systemThemeQuery && systemThemeQuery.matches);
-    const resolvedTheme = isDark ? 'dark' : 'light';
+  function applyTheme(mode = state.theme) {
+    const themeMode = ['system', 'light', 'dark'].includes(mode) ? mode : 'system';
+    const resolvedTheme = themeMode === 'system'
+      ? (systemThemeQuery && systemThemeQuery.matches ? 'dark' : 'light')
+      : themeMode;
+
+    state.theme = themeMode;
+    localStorage.setItem('sc_theme', themeMode);
     document.documentElement.setAttribute('data-theme', resolvedTheme);
+    document.documentElement.setAttribute('data-theme-mode', themeMode);
+
     const themeMeta = document.getElementById('meta-theme-color');
-    if (themeMeta) themeMeta.setAttribute('content', isDark ? '#090B0E' : '#FAF8F5');
+    if (themeMeta) themeMeta.setAttribute('content', resolvedTheme === 'dark' ? '#0F1115' : '#FAF8F5');
+
+    const selector = document.getElementById('theme-mode');
+    if (selector && selector.value !== themeMode) selector.value = themeMode;
+  }
+
+  function setThemeMode(mode) {
+    applyTheme(mode);
   }
 
   if (systemThemeQuery) {
-    if (systemThemeQuery.addEventListener) systemThemeQuery.addEventListener('change', applySystemTheme);
-    else if (systemThemeQuery.addListener) systemThemeQuery.addListener(applySystemTheme);
+    const handleSystemThemeChange = () => {
+      if (state.theme === 'system') applyTheme('system');
+    };
+    if (systemThemeQuery.addEventListener) systemThemeQuery.addEventListener('change', handleSystemThemeChange);
+    else if (systemThemeQuery.addListener) systemThemeQuery.addListener(handleSystemThemeChange);
   }
 
   /* =====================================================================
      07. Audio, voice and haptic feedback
      ===================================================================== */
-  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+  let audioCtx = null;
+
+  // Create/resume audio from the user's Start/Resume gesture. iOS Safari may
+  // suspend or interrupt a context when the app is backgrounded or locked.
+  function resumeAudioContext() {
+    if (!AudioContextConstructor) return Promise.resolve(false);
+    try {
+      if (!audioCtx || audioCtx.state === 'closed') audioCtx = new AudioContextConstructor();
+      if (audioCtx.state === 'running') return Promise.resolve(true);
+      return audioCtx.resume().then(() => audioCtx.state === 'running').catch(() => false);
+    } catch (_) {
+      return Promise.resolve(false);
+    }
+  }
 
   // Best-effort haptics on browsers/devices that implement the Vibration API.
   // Patterns are short and tied to the same phase transitions as the audio cues.
@@ -3999,7 +4212,11 @@
   }
 
   function playBell(type = 'start') {
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (!AudioContextConstructor) return;
+    if (!audioCtx || audioCtx.state !== 'running') {
+      resumeAudioContext().then(ready => { if (ready) playBell(type); });
+      return;
+    }
     const now = audioCtx.currentTime;
     const freqs = type === 'warn' ? [528] : [660, 990, 1320];
     freqs.forEach(f => {
@@ -4154,10 +4371,19 @@
     cancelExecutionGap();
     const cueToken = speechCueToken;
     const area = document.getElementById('callout-area');
+    const SpeechUtterance = window.SpeechSynthesisUtterance;
     setCalloutText(text);
-    area.classList.add('speaking');
 
-    const utter = new SpeechSynthesisUtterance(text);
+    const finishWithoutVoice = () => {
+      if (state.running && state.phase === 'WORK') startExecutionGap();
+    };
+    if (!window.speechSynthesis || typeof SpeechUtterance !== 'function') {
+      finishWithoutVoice();
+      return;
+    }
+
+    if (area) area.classList.add('speaking');
+    const utter = new SpeechUtterance(text);
     utter.rate = parseFloat(state.config.rate) || DEFAULT_TRAINING_CONFIG.rate;
     utter.pitch = 1.02;
     let cueFinished = false;
@@ -4165,13 +4391,17 @@
     const finishCue = () => {
       if (cueFinished || cueToken !== speechCueToken) return;
       cueFinished = true;
-      area.classList.remove('speaking');
+      if (area) area.classList.remove('speaking');
       if (state.running && state.phase === 'WORK') startExecutionGap();
     };
 
     utter.onend = finishCue;
     utter.onerror = finishCue;
-    window.speechSynthesis.speak(utter);
+    try {
+      window.speechSynthesis.speak(utter);
+    } catch (_) {
+      finishCue();
+    }
   }
 
   function triggerNextCombo() {
@@ -4180,11 +4410,42 @@
     speakCombo(pick);
   }
 
+  let wakeLockRequestToken = 0;
+
   async function requestWakeLock() {
+    if (!('wakeLock' in navigator) || document.visibilityState !== 'visible' || !state.running ||
+        (state.wakeLock && !state.wakeLock.released)) return;
+
+    const requestToken = ++wakeLockRequestToken;
     try {
-      if ('wakeLock' in navigator) state.wakeLock = await navigator.wakeLock.request('screen');
+      const wakeLock = await navigator.wakeLock.request('screen');
+      if (!state.running || requestToken !== wakeLockRequestToken) {
+        await wakeLock.release();
+        return;
+      }
+
+      state.wakeLock = wakeLock;
+      wakeLock.addEventListener('release', () => {
+        if (state.wakeLock === wakeLock) state.wakeLock = null;
+      });
     } catch (_) {}
   }
+
+  function releaseWakeLock() {
+    wakeLockRequestToken++;
+    const wakeLock = state.wakeLock;
+    state.wakeLock = null;
+    if (wakeLock && !wakeLock.released) wakeLock.release().catch(() => {});
+  }
+
+  // Browsers release screen wake locks when a page becomes hidden. Reacquire
+  // one when a still-running workout returns to the foreground.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && state.running) {
+      requestWakeLock();
+      tickWorkout();
+    }
+  });
 
   /* =====================================================================
      08. Workout timer and session controls
@@ -4405,6 +4666,7 @@
       accumulateSessionTime();
       state.running = false;
       clearInterval(state.timerId);
+      releaseWakeLock();
       pauseExecutionGap();
       cancelSpeechCue();
       if (state.phase === 'STARTING') pauseCountdownRingAnimation();
@@ -4414,6 +4676,9 @@
       updateUI();
       return;
     }
+
+    // Start/resume audio directly from this user gesture to satisfy autoplay policy.
+    resumeAudioContext();
 
     if (state.phase === 'READY') {
       state.sessionElapsedMs = 0;
@@ -4453,6 +4718,7 @@
     vibrateCue('finish');
     state.lastSessionDurationMs = accumulateSessionTime();
     state.running = false;
+    releaseWakeLock();
     state.phase = 'READY';
     state.phaseDeadline = null;
     state.phaseRemainingMs = state.config.work * 1000;
@@ -4463,7 +4729,6 @@
     cancelExecutionGap();
     cancelSpeechCue();
     cancelCountdownRingAnimation();
-    document.getElementById('view-train').classList.remove('session-mode');
     setSessionCardExpanded(true);
 
     setCalloutText('Routine Complete');
@@ -4477,6 +4742,7 @@
 
   function resetWorkout() {
     state.running = false;
+    releaseWakeLock();
     state.sessionElapsedMs = 0;
     state.sessionActiveSince = null;
     state.lastSessionDurationMs = 0;
@@ -5180,7 +5446,7 @@
         if (backup.app !== 'COACH' || !backup.data || typeof backup.data !== 'object') {
           throw new Error('This does not look like a COACH backup.');
         }
-        const allowed = ['sc_stats','sc_discipline','sc_combos','sc_combos_by_discipline','sc_config','sc_config_by_discipline','sc_quick_presets','sc_quick_presets_by_discipline'];
+        const allowed = ['sc_stats','sc_theme','sc_discipline','sc_combos','sc_combos_by_discipline','sc_config','sc_config_by_discipline','sc_quick_presets','sc_quick_presets_by_discipline'];
         const entries = Object.entries(backup.data).filter(([key, value]) =>
           allowed.includes(key) && typeof value === 'string'
         );
@@ -5216,7 +5482,7 @@
   /* =====================================================================
      14. Application startup
      ===================================================================== */
-  applySystemTheme();
+  applyTheme(state.theme);
   setSessionCardExpanded(false);
   refreshStreakDisplay();
   document.getElementById('cfg-rounds').value = state.config.rounds;
