@@ -244,6 +244,15 @@
       font-family: var(--font-ui);
       line-height: var(--line-height-copy);
       -webkit-tap-highlight-color: transparent;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    /* Hide scrollbar chrome globally without disabling native scrolling. */
+    *::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
     }
 
     body {
@@ -394,9 +403,10 @@
     .section-subtitle {
       font-size: 0.82rem;
       font-weight: 600;
+      line-height: 1.45;
       color: var(--ink-muted);
     }
-    .section-subtitle--spaced { margin-bottom: 18px; }
+    .section-subtitle--spaced { margin-bottom: 10px; }
 
     /* Bend Routine Cards */
     .routine-grid {
@@ -743,38 +753,136 @@
       color: var(--ink-muted);
       font-size: .78rem;
       line-height: 1.5;
-      margin-bottom: 14px;
+      margin: 0 0 14px;
     }
     .settings-actions {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 9px;
       margin-top: 12px;
     }
     .settings-action-btn {
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
       border:1px solid var(--border); background:var(--surface-soft); color:var(--ink);
-      border-radius:13px; padding:11px 13px; font-size:.82rem; font-weight:800; cursor:pointer;
+      border-radius:13px; padding:10px 7px; font-size:clamp(.62rem, 2.4vw, .82rem); font-weight:800; cursor:pointer;
+      text-align: center;
+      white-space: nowrap;
     }
     .settings-action-btn.danger { color:#C7473A; border-color:rgba(199,71,58,.35); background:rgba(199,71,58,.07); }
-    .preset-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+    .settings-action-btn.danger.edge-shimmer-surface { --edge-shimmer-color: #C7473A; }
+    .settings-action-btn.danger.edge-shimmer-surface::before { opacity: .72; border-color: color-mix(in srgb, #FFFFFF 34%, transparent); }
+    .preset-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
     .preset-btn {
+      display: grid;
+      grid-template-rows: auto auto;
+      align-content: center;
+      gap: 7px;
       min-width: 0;
-      min-height: 68px;
-      padding: 12px;
-      overflow-wrap: anywhere;
+      min-height: 70px;
+      padding: 9px 10px;
+      overflow: hidden;
       text-align: left;
       border: 1px solid var(--border);
       border-radius: 14px;
-      background: var(--surface-soft);
+      background: linear-gradient(145deg,
+        color-mix(in srgb, var(--brand-accent-soft) 26%, var(--surface-soft)),
+        var(--surface-soft) 72%);
       color: var(--ink);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
       touch-action: manipulation;
+      transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease,
+        transform 150ms ease;
     }
-    .preset-btn strong { display:block; font-size:.86rem; margin-bottom:4px; }
-    .preset-btn span { color:var(--ink-muted); font-size:.72rem; }
+    .preset-btn-heading {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .preset-btn-emoji {
+      display: grid;
+      flex: 0 0 25px;
+      place-items: center;
+      width: 25px;
+      height: 25px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--brand-accent-soft) 76%, var(--surface));
+      font-size: .88rem;
+      line-height: 1;
+    }
+    .preset-btn strong {
+      display: block;
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      color: var(--ink);
+      font-size: .76rem;
+      font-weight: 850;
+      line-height: 1.1;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .preset-btn-meta {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      padding-left: 0;
+    }
+    .preset-btn-rounds {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      max-width: 100%;
+      padding: 2px 4px;
+      border-radius: var(--radius-pill);
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+      font-size: .55rem;
+      font-weight: 850;
+      letter-spacing: .025em;
+      line-height: 1.2;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .preset-btn-durations {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: nowrap;
+      gap: 3px 5px;
+      min-width: 0;
+      max-width: 100%;
+      white-space: nowrap;
+      color: var(--ink-muted);
+      font-size: .58rem;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .preset-btn-duration { display: inline-flex; flex: 0 1 auto; min-width: 0; align-items: center; gap: 3px; white-space: nowrap; }
+    .preset-btn-duration i {
+      display: block;
+      width: 6px;
+      height: 6px;
+      flex: 0 0 6px;
+      border-radius: 50%;
+    }
+    .preset-btn-duration.is-work i { background: var(--phase-work); }
+    .preset-btn-duration.is-rest i { background: var(--phase-recovery); }
     .data-status { color:var(--ink-muted); font-size:.76rem; line-height:1.5; margin-top:10px; }
     .data-status:empty {
       display: none;
@@ -926,6 +1034,16 @@
       color: var(--ink);
       outline: none;
     }
+
+    /* Match the quiet rounded edge used by Statistics insight tiles. */
+    #new-combo-input,
+    .settings-action-btn--import {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.25);
+    }
+
+    #new-combo-input { border-radius: 19px; }
 
     .combo-input-group button {
       border-radius: var(--radius-pill);
@@ -1427,6 +1545,7 @@
       overscroll-behavior-x: contain;
       scroll-snap-type: x mandatory;
       scroll-behavior: smooth;
+      overflow-anchor: none;
       touch-action: pan-x pan-y;
       border-radius: 15px;
     }
@@ -1512,11 +1631,25 @@
       box-shadow: inset 0 1px 0 rgba(255,255,255,.25);
     }
     #stats-metric-grid .stats-metric-card.is-period-stat .summary-stat-value { color: var(--ink); }
+    .stats-track-surface--month { --stats-month-gap: clamp(3px, .9vw, 5px); }
+    .stats-month-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: var(--stats-month-gap);
+      margin-bottom: 5px;
+      color: var(--ink-muted);
+      font-size: clamp(.55rem, 1.8vw, .65rem);
+      font-weight: 850;
+      line-height: 1;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    .stats-month-weekdays span { min-width: 0; }
     .stats-month-track {
       position: relative;
       width: 100%;
       min-width: 0;
-      aspect-ratio: 11 / 4;
+      aspect-ratio: 7 / 4;
       overflow-x: hidden;
       overflow-y: auto;
       padding: 0;
@@ -1531,12 +1664,18 @@
     .stats-month-track::-webkit-scrollbar { display: none; width: 0; height: 0; }
     .stats-month-days {
       display: grid;
-      grid-template-columns: repeat(11, minmax(0, 1fr));
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       grid-auto-rows: max-content;
-      gap: clamp(3px, .9vw, 5px);
+      gap: var(--stats-month-gap);
       width: 100%;
       min-width: 0;
       align-content: start;
+    }
+    .stats-month-day-spacer {
+      display: block;
+      min-width: 0;
+      aspect-ratio: 1;
+      pointer-events: none;
     }
     .stats-month-day {
       display: grid;
@@ -1548,7 +1687,7 @@
       border-radius: clamp(4px, 1.1vw, 7px);
       background: var(--surface-soft);
       color: var(--ink-muted);
-      font-size: clamp(.58rem, 2vw, .68rem);
+      font-size: .76rem;
       font-weight: 750;
       font-variant-numeric: tabular-nums;
       line-height: 1;
@@ -1589,8 +1728,8 @@
     .stats-heatmap-legend .heat-level-4 { background: color-mix(in srgb, var(--ink-muted) 76%, var(--surface)); }
     .stats-heatmap-legend span:first-child { margin-right: 3px; }
     .stats-heatmap-legend span:last-child { margin-left: 3px; }
-    .stats-heatmap-key { display: flex; align-items: center; justify-content: space-between; gap: 7px; width: 100%; min-width: 0; }
-    .stats-discipline-legend { display: flex; flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; justify-content: flex-end; gap: 5px clamp(5px, 1.7vw, 11px); }
+    .stats-heatmap-key { display: flex; align-items: center; justify-content: space-between; gap: 7px; width: 100%; min-width: 0; margin-top: 8px; }
+    .stats-discipline-legend { display: flex; flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; justify-content: flex-end; gap: 5px clamp(5px, 1.7vw, 11px); padding: 3px 5px 3px 2px; box-sizing: border-box; }
     .stats-discipline-legend span { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-muted); font-size: clamp(.49rem, 1.8vw, .59rem); font-weight: 750; white-space: nowrap; }
     .stats-discipline-legend i { display: block; width: 7px; height: 7px; border-radius: 50%; }
     .stats-discipline-legend .legend-kickboxing { background: var(--sky); }
@@ -1634,6 +1773,7 @@
     .stats-discipline-tab {
       --tab-color: var(--ink-muted);
       --tab-soft: var(--surface-soft);
+      --edge-shimmer-color: var(--tab-color);
       display: grid;
       min-width: 0;
       min-height: 68px;
@@ -1650,6 +1790,7 @@
       -webkit-tap-highlight-color: transparent;
       transition: opacity var(--motion-control-duration) ease, filter var(--motion-control-duration) ease, transform var(--motion-press-duration) ease, border-color var(--motion-control-duration) ease, background-color var(--motion-control-duration) ease, color var(--motion-control-duration) ease;
     }
+    .stats-discipline-tab.edge-shimmer-surface::before { opacity: .72; }
     .stats-discipline-tab:active { transform: scale(.97); }
     .stats-discipline-tab:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
     .stats-discipline-tab--kickboxing { --tab-color: var(--sky); --tab-soft: var(--sky-soft); }
@@ -1661,6 +1802,15 @@
     .stats-discipline-card[data-selected="kickboxing"] .stats-discipline-tab:not([data-discipline="kickboxing"]),
     .stats-discipline-card[data-selected="boxing"] .stats-discipline-tab:not([data-discipline="boxing"]),
     .stats-discipline-card[data-selected="muaythai"] .stats-discipline-tab:not([data-discipline="muaythai"]) { filter: saturate(.18); opacity: .58; }
+    .stats-discipline-card[data-selected="kickboxing"] .stats-discipline-tab:not([data-discipline="kickboxing"])::before,
+    .stats-discipline-card[data-selected="kickboxing"] .stats-discipline-tab:not([data-discipline="kickboxing"])::after,
+    .stats-discipline-card[data-selected="boxing"] .stats-discipline-tab:not([data-discipline="boxing"])::before,
+    .stats-discipline-card[data-selected="boxing"] .stats-discipline-tab:not([data-discipline="boxing"])::after,
+    .stats-discipline-card[data-selected="muaythai"] .stats-discipline-tab:not([data-discipline="muaythai"])::before,
+    .stats-discipline-card[data-selected="muaythai"] .stats-discipline-tab:not([data-discipline="muaythai"])::after {
+      opacity: 0 !important;
+      animation: none !important;
+    }
     .stats-discipline-bar { display: flex; width: 100%; height: 9px; overflow: hidden; border-radius: 99px; background: var(--surface-soft); }
     .stats-discipline-bar-segment { display: block; flex: 0 0 var(--discipline-share, 0%); min-width: 0; height: 100%; transition: flex-basis 520ms var(--motion-spring), filter var(--motion-control-duration) ease, opacity var(--motion-control-duration) ease; }
     .stats-discipline-bar-segment--kickboxing { background: var(--sky); }
@@ -1670,22 +1820,18 @@
     .stats-discipline-card[data-selected="boxing"] .stats-discipline-bar-segment:not(.is-selected),
     .stats-discipline-card[data-selected="muaythai"] .stats-discipline-bar-segment:not(.is-selected) { filter: saturate(.15); opacity: .35; }
     .stats-discipline-empty { margin: 0; padding: 2px 2px 1px; color: var(--ink-muted); font-size: .69rem; font-weight: 650; line-height: 1.35; text-align: center; }
-    .stats-discipline-details { display: grid; gap: 11px; min-width: 0; animation: stats-discipline-detail-enter 380ms var(--motion-spring) both; }
+    .stats-discipline-details { display: grid; gap: 11px; min-width: 0; }
     .stats-discipline-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .stats-discipline-icon { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border: 1px solid color-mix(in srgb, var(--discipline-color) 24%, var(--border)); border-radius: 13px; background: color-mix(in srgb, var(--discipline-color) 14%, var(--surface)); color: var(--discipline-color); font-size: 1.2rem; }
+    .stats-discipline-icon { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border: 1px solid color-mix(in srgb, var(--discipline-color) 24%, var(--border)); border-radius: 13px; background: color-mix(in srgb, var(--discipline-color) 14%, var(--surface)); color: var(--discipline-color); font-size: 1.2rem; transition: border-color var(--motion-control-duration) ease, background-color var(--motion-control-duration) ease, color var(--motion-control-duration) ease; }
     .stats-discipline-heading { display: grid; flex: 1 1 auto; min-width: 0; gap: 3px; }
     .stats-discipline-name { min-width: 0; color: var(--ink); font-size: 1.25rem; font-weight: 850; }
     .stats-discipline-total-wrap { display: grid; flex: 0 0 auto; justify-items: end; gap: 2px; }
-    .stats-discipline-total { color: var(--discipline-color); font-size: 1.35rem; font-weight: 900; letter-spacing: -.045em; font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; }
+    .stats-discipline-total { color: var(--discipline-color); font-size: 1.35rem; font-weight: 900; letter-spacing: -.045em; font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; transition: color var(--motion-control-duration) ease; }
     .stats-discipline-total-label { color: var(--ink-muted); font-size: .57rem; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
     .stats-discipline-metric-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .stats-discipline-stat { --summary-total-color: var(--discipline-color); --summary-total-soft: var(--discipline-soft); min-height: 76px; padding: 11px 12px; border-color: color-mix(in srgb, var(--discipline-color) 22%, var(--border)); background: color-mix(in srgb, var(--discipline-soft) 54%, var(--surface)); }
-    .stats-discipline-stat .summary-stat-value { color: var(--discipline-color); font-size: clamp(1.05rem, 4.7vw, 1.3rem); }
+    .stats-discipline-stat .summary-stat-value { color: var(--discipline-color); font-size: clamp(1.05rem, 4.7vw, 1.3rem); transition: color var(--motion-control-duration) ease; }
     .stats-discipline-stat .summary-stat-label { min-height: 0; margin-top: 4px; font-size: .59rem; }
-    @keyframes stats-discipline-detail-enter {
-      from { opacity: .25; transform: translateY(6px) scale(.99); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
     .stats-insight-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .stats-insight-card {
       display: flex;
@@ -1696,22 +1842,72 @@
       gap: 6px;
       padding: 12px 9px;
       border: 1px solid var(--border);
-      border-radius: 17px;
-      background: transparent;
+      border-radius: 19px;
+      background: var(--bg);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.25);
+      transition: border-color var(--motion-control-duration) ease, background-color var(--motion-control-duration) ease, box-shadow var(--motion-control-duration) ease;
     }
     .stats-insight-value { color: var(--ink); font-size: clamp(.95rem, 4vw, 1.2rem); font-weight: 900; letter-spacing: -.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
     .stats-insight-label { color: var(--ink-muted); font-size: .58rem; font-weight: 800; line-height: 1.25; text-transform: uppercase; }
-    #view-stats [hidden] { display: none !important; }
+    #view-stats [hidden], .summary-sheet .stats-activity-stage > [hidden] { display: none !important; }
     @media (max-width: 380px) {
       .stats-activity-card { padding: 13px 10px; }
       .stats-metric-grid { gap: 7px; }
       .stats-metric-card { min-height: 86px; padding: 12px 10px; }
       .stats-insight-grid { gap: 6px; }
       .stats-insight-card { padding: 10px 7px; }
-      .stats-month-days { gap: 2px; }
+      .stats-track-surface--month { --stats-month-gap: 2px; }
     }
 
-    .summary-done-button { width: 100%; min-height: 52px; margin-top: -2px; }
+    .summary-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      margin-top: -2px;
+    }
+    .summary-actions .summary-done-button {
+      display: flex;
+      flex: 1 1 auto;
+      align-items: center;
+      justify-content: center;
+      width: auto;
+      min-width: 0;
+      min-height: 52px;
+      margin-top: 0;
+      padding: 17px 24px;
+      box-sizing: border-box;
+    }
+    .summary-stats-button {
+      display: inline-grid;
+      flex: 0 0 auto;
+      align-self: center;
+      width: calc(36px + 1.45em);
+      min-width: 0;
+      height: calc(36px + 1.45em);
+      min-height: 0;
+      place-items: center;
+      padding: 0;
+      box-sizing: border-box;
+      border: 1px solid color-mix(in srgb, var(--brand-accent) 28%, var(--border));
+      border-radius: 50%;
+      background: var(--surface-soft);
+      color: var(--brand-accent);
+      cursor: pointer;
+      font-size: 1.02rem;
+      transition:
+        transform var(--motion-press-duration) var(--motion-ease-emphasized),
+        background-color var(--motion-control-duration) ease,
+        border-color var(--motion-control-duration) ease,
+        color var(--motion-control-duration) ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .summary-stats-button svg { display: block; width: 30px; height: 30px; fill: currentColor; stroke: none; }
+    .summary-stats-button:active { transform: scale(.94); }
+    .summary-stats-button:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
 
     .summary-streak-pill {
       min-height: 30px;
@@ -1805,6 +2001,7 @@
       }
       .summary-sheet { padding: 11px 12px 14px; }
       .weekly-activity { padding: 11px 8px; }
+      .summary-actions { gap: 8px; }
     }
 
     @media (max-height: 720px) {
@@ -2074,6 +2271,7 @@
       .action-bar { gap: clamp(8px, 2.5vw, 12px); }
       .action-bar button { min-width: 0; }
       .btn-main { min-height: 48px; font-size: clamp(.82rem, 3.6vw, .96rem); }
+      .summary-stats-button { font-size: clamp(.82rem, 3.6vw, .96rem); }
 
       /* Keep form controls usable without iOS focus zoom or flex overflow. */
       .nav-pill { min-height: 44px; }
@@ -2088,7 +2286,9 @@
       .combo-pill-item { min-width: 0; gap: 8px; }
       .combo-pill-item > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
       .remove-icon { flex: 0 0 44px; min-width: 44px; min-height: 44px; }
-      .settings-actions > button, .preset-btn { min-height: 44px; }
+      .settings-actions > button { min-height: 44px; }
+      .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .preset-btn { min-height: 68px; padding: 8px 9px; }
     }
 
     /* Extra-short phones: prioritize a readable cue over oversized timer art. */
@@ -2268,7 +2468,7 @@
 
 
     /* =====================================================================
-       08. Presets, collapsible settings and interaction polish
+       08. Presets, settings layout and interaction polish
        ===================================================================== */
     .preset-btn strong,
     .preset-btn span { overflow-wrap: anywhere; }
@@ -2276,15 +2476,21 @@
       outline: 3px solid color-mix(in srgb, var(--coral) 55%, transparent);
       outline-offset: 3px;
     }
-    #preset-status { min-height: 1.2em; }
+    #preset-status {
+      display: block;
+      min-height: 1.5em;
+      margin: 10px 0 0;
+      opacity: 0;
+      transition: opacity 260ms ease;
+    }
+    #preset-status.is-visible { opacity: 1; }
     .settings-card-toggle {
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
     }
     .settings-card-collapsed > .settings-card-toggle { margin-bottom: 0 !important; }
-    /* Subtle direction cue for the existing collapsible settings headings. */
-    #view-setup .settings-card-toggle,
+    /* Subtle direction cue for the Statistics data-management disclosure. */
     #view-stats .stats-data-management .settings-card-toggle {
       display: flex;
       align-items: center;
@@ -2292,7 +2498,6 @@
       gap: 12px;
       width: 100%;
     }
-    #view-setup .settings-card-toggle::after,
     #view-stats .stats-data-management .settings-card-toggle::after {
       content: "";
       width: 7px;
@@ -2305,12 +2510,10 @@
       transform: rotate(45deg) translateY(-2px);
       transition: transform var(--motion-control-duration) ease, opacity var(--motion-control-duration) ease;
     }
-    #view-setup .settings-card-toggle[aria-expanded="false"]::after,
     #view-stats .stats-data-management .settings-card-toggle[aria-expanded="false"]::after {
       opacity: .62;
       transform: rotate(-45deg);
     }
-    #view-setup .settings-card-toggle:active,
     #view-stats .stats-data-management .settings-card-toggle:active { opacity: .78; }
 
 
@@ -2535,7 +2738,6 @@
     #view-stats .stats-data-management {
       transition: background-color 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
     }
-    #view-setup .settings-card-content,
     #view-stats .stats-data-management .settings-card-content {
       display: grid;
       grid-template-rows: minmax(0, 1fr);
@@ -2544,17 +2746,14 @@
         grid-template-rows var(--settings-fold-duration) cubic-bezier(.22,.61,.36,1),
         opacity 180ms ease;
     }
-    #view-setup .settings-card-content-inner,
     #view-stats .stats-data-management .settings-card-content-inner {
       min-height: 0;
       overflow: hidden;
     }
-    #view-setup .settings-card.settings-card-collapsed .settings-card-content,
     #view-stats .stats-data-management.settings-card-collapsed .settings-card-content {
       grid-template-rows: minmax(0, 0fr);
       opacity: 0;
     }
-    #view-setup .settings-card-toggle:focus-visible,
     #view-stats .stats-data-management .settings-card-toggle:focus-visible {
       outline: 2px solid color-mix(in srgb, var(--coral) 48%, transparent);
       outline-offset: 4px;
@@ -2572,33 +2771,30 @@
       min-width: 0;
       margin-bottom: 0;
     }
-    #view-setup .settings-card.settings-card-collapsed > .settings-card-heading-row {
-      margin-bottom: 0;
-    }
     #view-setup .settings-card-heading-row .combo-discipline-select {
       box-sizing: border-box;
       flex: 0 0 148px;
       width: 148px;
       max-width: 48%;
-      height: 22px;
-      min-height: 22px;
-      padding: 2px 26px 2px 8px;
+      height: 30px;
+      min-height: 30px;
+      padding: 4px 26px 4px 8px;
       font-size: .78rem;
-      line-height: 1;
+      line-height: 1.2;
       border-radius: 9px;
     }
 
-    /* Slim scrollbar for the editable combination list; Chromium uses the
-       WebKit parts below, while non-WebKit browsers use the standard fallback. */
+    /* Combination editor: branded coral scrollbar; all other scrollbars stay hidden. */
     #combo-list {
       overscroll-behavior: contain;
       padding-right: 4px;
-      scrollbar-width: auto;
-      scrollbar-color: auto;
+      scrollbar-width: auto !important;
+      -ms-overflow-style: auto !important;
     }
     #combo-list::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
+      display: block !important;
+      width: 7px !important;
+      height: 7px !important;
     }
     #combo-list::-webkit-scrollbar-button,
     #combo-list::-webkit-scrollbar-button:vertical,
@@ -2637,8 +2833,8 @@
     }
     @supports (scrollbar-width: thin) and (not selector(::-webkit-scrollbar)) {
       #combo-list {
-        scrollbar-width: thin;
-        scrollbar-color: color-mix(in srgb, var(--coral) 48%, var(--ink-muted)) transparent;
+        scrollbar-width: thin !important;
+        scrollbar-color: color-mix(in srgb, var(--coral) 48%, var(--ink-muted)) transparent !important;
       }
     }
 
@@ -2688,7 +2884,6 @@
       }
     }
     @media (prefers-reduced-motion: reduce) {
-      #view-setup .settings-card-content,
       #view-stats .stats-data-management .settings-card-content,
       #view-train .session-card,
       #view-train .session-card .ring-wrap,
@@ -2699,28 +2894,6 @@
       }
     }
 
-    /* Keep the Combinations collapse arrow at the far edge of its full header,
-       after the discipline selector, rather than between the two controls. */
-    #view-setup .settings-card-heading-row h2.settings-card-toggle::after {
-      display: none;
-    }
-    #view-setup .settings-card-heading-row::after {
-      content: "";
-      width: 7px;
-      height: 7px;
-      flex: 0 0 7px;
-      margin-left: 1px;
-      border-right: 1.5px solid currentColor;
-      border-bottom: 1.5px solid currentColor;
-      border-radius: 0 0 1px 0;
-      opacity: .48;
-      transform: rotate(45deg) translateY(-2px);
-      transition: transform var(--motion-control-duration) ease, opacity var(--motion-control-duration) ease;
-    }
-    #view-setup .settings-card.settings-card-collapsed > .settings-card-heading-row::after {
-      opacity: .62;
-      transform: rotate(-45deg);
-    }
     /* =====================================================================
        10. Phase-aware colors and controls
        ===================================================================== */
@@ -2807,6 +2980,7 @@
         box-shadow: 0 5px 16px color-mix(in srgb, var(--brand-accent) 9%, transparent);
       }
     }
+    .preset-btn:active { transform: translateY(1px) scale(.985); }
     .accent-action:focus-visible {
       outline-color: color-mix(in srgb, var(--action-color) 55%, transparent);
     }
@@ -2889,9 +3063,20 @@
         mask-composite: exclude;
       }
 
+      /* Discipline tabs share a continuous, discipline-colored perimeter shimmer. */
+      .stats-discipline-tab.edge-shimmer-surface::after {
+        opacity: .38;
+        animation: edge-shimmer-sweep var(--edge-shimmer-duration) ease-in-out infinite;
+      }
+
       /* Primary actions retain their quiet, continuous shimmer. */
       .accent-action.edge-shimmer-surface::after {
         opacity: .12;
+        animation: edge-shimmer-sweep var(--edge-shimmer-duration) ease-in-out infinite;
+      }
+
+      .settings-action-btn.danger.edge-shimmer-surface::after {
+        opacity: .16;
         animation: edge-shimmer-sweep var(--edge-shimmer-duration) ease-in-out infinite;
       }
 
@@ -3176,7 +3361,7 @@
     <div class="top-meta-row">
       <div class="section-heading-copy">
         <h2 class="section-title">Select a discipline</h2>
-        <p class="section-heading-subtitle">Then start your session</p>
+        <p class="section-heading-subtitle">Or start with all combinations</p>
       </div>
       <div class="top-streak-group" aria-label="Training statistic">
         <button
@@ -3226,20 +3411,14 @@
   <!-- CUSTOMIZE VIEW -->
   <section id="view-setup" class="view">
 
-    <!-- Customize: reusable workout presets. -->
-    <div class="settings-card edge-shimmer-surface">
-      <h2>Quick Presets</h2>
-      <p class="section-subtitle section-subtitle--spaced">Tap to apply a preset to the selected discipline.<br>Press and hold to save a preset to the current settings.</p>
-      <div class="preset-grid" id="preset-grid" aria-label="Quick training presets">
-        <!-- Preset buttons are rendered from saved preset settings. -->
-      </div>
-      <p class="data-status" id="preset-status" role="status" aria-live="polite"></p>
-    </div>
-
     <!-- Customize: per-discipline workout settings. -->
     <div class="settings-card edge-shimmer-surface">
       <h2 class="section-title settings-card-title">Settings</h2>
-      <p class="section-subtitle section-subtitle--spaced">Adjust your rounds, work and rest lengths, and other settings.</p>
+      <p class="section-subtitle section-subtitle--spaced">Adjust your rounds, work and rest lengths, and other settings.<br>Press and hold to save a preset to the current settings.</p>
+      <div class="preset-grid" id="preset-grid" aria-label="Training presets">
+        <!-- Preset buttons are rendered from saved preset settings. -->
+      </div>
+      <p class="data-status preset-status" id="preset-status" role="status" aria-live="polite"></p>
       <div class="setting-row">
         <div>
           <div class="setting-label">Rounds</div>
@@ -3275,19 +3454,19 @@
       </div>
       <div class="setting-row">
         <div>
-          <div class="setting-label">Execution Gap</div>
-          <div class="setting-desc">Pause after callout (sec)</div>
+          <div class="setting-label">Combo Duration</div>
+          <div class="setting-desc">Seconds after callout</div>
         </div>
         <div class="setting-stepper setting-stepper--gap">
-          <button class="stepper-btn edge-shimmer-surface" type="button" aria-label="Decrease execution gap" onclick="stepSetting('cfg-gap', -1)">−</button>
+          <button class="stepper-btn edge-shimmer-surface" type="button" aria-label="Decrease combo duration" onclick="stepSetting('cfg-gap', -1)">−</button>
           <input type="number" id="cfg-gap" value="2" step="0.1" min="0.5" max="10" onchange="saveConfig()" />
-          <button class="stepper-btn edge-shimmer-surface" type="button" aria-label="Increase execution gap" onclick="stepSetting('cfg-gap', 1)">+</button>
+          <button class="stepper-btn edge-shimmer-surface" type="button" aria-label="Increase combo duration" onclick="stepSetting('cfg-gap', 1)">+</button>
         </div>
       </div>
       <div class="setting-row">
         <div>
           <div class="setting-label">Voice Speed</div>
-          <div class="setting-desc">1.4× recommended</div>
+          <div class="setting-desc">1.4x recommended</div>
         </div>
         <div class="setting-stepper setting-stepper--voice">
           <button class="stepper-btn edge-shimmer-surface" type="button" aria-label="Decrease voice speed" onclick="stepSetting('cfg-rate', -1)">−</button>
@@ -3338,6 +3517,22 @@
             <div class="stats-week-track" id="stats-week-track" role="region" tabindex="0" aria-label="Weekly training activity. Swipe or scroll horizontally through weeks.">
               <div class="stats-week-pages" id="stats-week-days" role="group" aria-label="Training activity by week"></div>
             </div>
+            <div class="stats-heatmap-key">
+              <div class="stats-heatmap-legend" aria-label="Activity intensity: less to more sessions">
+                <span>Less</span>
+                <i class="heat-level-0" aria-hidden="true"></i>
+                <i class="heat-level-1" aria-hidden="true"></i>
+                <i class="heat-level-2" aria-hidden="true"></i>
+                <i class="heat-level-3" aria-hidden="true"></i>
+                <i class="heat-level-4" aria-hidden="true"></i>
+                <span>More</span>
+              </div>
+              <div class="stats-discipline-legend" aria-label="Activity square colors show the most-trained discipline">
+                <span><i class="legend-kickboxing"></i>Kickboxing</span>
+                <span><i class="legend-boxing"></i>Boxing</span>
+                <span><i class="legend-muaythai"></i>Muay Thai</span>
+              </div>
+            </div>
           </div>
           <div class="weekly-activity-detail stats-activity-detail" id="stats-week-detail" role="status" aria-live="polite">
             <span class="stats-week-day-detail" id="stats-week-day-detail" hidden></span>
@@ -3345,26 +3540,30 @@
         </div>
 
         <div class="stats-month-view" id="stats-month-view" aria-hidden="true" hidden>
-          <div class="stats-track-surface">
-            <div class="stats-month-track" id="stats-month-track" role="region" tabindex="0" aria-label="Daily activity history. Scroll vertically through an 11-column heatmap."></div>
+          <div class="stats-track-surface stats-track-surface--month">
+            <div class="stats-month-weekdays" role="group" aria-label="Days of the week">
+              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+            </div>
+            <div class="stats-month-track" id="stats-month-track" role="region" tabindex="0" aria-label="Daily activity history. Scroll vertically through a seven-column calendar heatmap, Sunday through Saturday."></div>
+          
+            <div class="stats-heatmap-key">
+              <div class="stats-heatmap-legend" aria-label="Activity intensity: less to more sessions">
+                <span>Less</span>
+                <i class="heat-level-0" aria-hidden="true"></i>
+                <i class="heat-level-1" aria-hidden="true"></i>
+                <i class="heat-level-2" aria-hidden="true"></i>
+                <i class="heat-level-3" aria-hidden="true"></i>
+                <i class="heat-level-4" aria-hidden="true"></i>
+                <span>More</span>
+              </div>
+              <div class="stats-discipline-legend" aria-label="Activity square colors show the most-trained discipline">
+                <span><i class="legend-kickboxing"></i>Kickboxing</span>
+                <span><i class="legend-boxing"></i>Boxing</span>
+                <span><i class="legend-muaythai"></i>Muay Thai</span>
+              </div>
+            </div>
           </div>
-        <div class="stats-heatmap-key">
-          <div class="stats-heatmap-legend" aria-label="Activity intensity: less to more sessions">
-            <span>Less</span>
-            <i class="heat-level-0" aria-hidden="true"></i>
-            <i class="heat-level-1" aria-hidden="true"></i>
-            <i class="heat-level-2" aria-hidden="true"></i>
-            <i class="heat-level-3" aria-hidden="true"></i>
-            <i class="heat-level-4" aria-hidden="true"></i>
-            <span>More</span>
-          </div>
-          <div class="stats-discipline-legend" aria-label="Activity square colors show the most-trained discipline">
-            <span><i class="legend-kickboxing"></i>Kickboxing</span>
-            <span><i class="legend-boxing"></i>Boxing</span>
-            <span><i class="legend-muaythai"></i>Muay Thai</span>
-          </div>
-        </div>
-          <div class="weekly-activity-detail stats-activity-detail" id="stats-month-detail" role="status" aria-live="polite">Select a day to see its activity.</div>
+<div class="weekly-activity-detail stats-activity-detail" id="stats-month-detail" role="status" aria-live="polite">Select a day to see its activity.</div>
         </div>
       </div>
     </section>
@@ -3408,16 +3607,12 @@
 <!-- Statistics: local data management and theme preference. -->
     <div class="settings-card danger-zone edge-shimmer-surface stats-data-management" id="stats-data-management-card">
       <h2>Data Management</h2>
-      <p class="settings-section-note">Your training history and preferences are stored locally in this browser. Export a backup before clearing browser data or moving to another device. Backup includes settings, combinations and recorded activity.</p>
+      <p class="settings-section-note">Your training history and preferences are stored locally in this browser. Export a backup before clearing browser data or moving to another device. Backup includes settings, combinations, and recorded activity. &quot;<strong>Delete All Data</strong>&quot; permanently erases all data saved. This cannot be undone. Export a backup first if you may want your data later.</p>
       <div class="settings-actions">
-        <button class="settings-action-btn accent-action edge-shimmer-surface" onclick="exportAppData()">Export Backup</button>
-        <button class="settings-action-btn" onclick="document.getElementById('import-data-file').click()">Import Backup</button>
+        <button type="button" class="settings-action-btn accent-action edge-shimmer-surface" onclick="exportAppData()">Export Backup</button>
+        <button type="button" class="settings-action-btn settings-action-btn--import" onclick="document.getElementById('import-data-file').click()">Import Backup</button>
+        <button type="button" class="settings-action-btn danger edge-shimmer-surface" onclick="deleteAllAppData()">Delete All Data</button>
         <input class="file-hidden" type="file" id="import-data-file" accept="application/json,.json" onchange="importAppData(event)" />
-      </div>
-      <h2><br>Delete All Data</h2>
-      <div class="settings-actions">
-        <p class="settings-section-note">Permanently erase all data saved. This cannot be undone. Export a backup first if you may want your data later.</p>
-        <button class="settings-action-btn danger" onclick="deleteAllAppData()">Delete All Data</button>
       </div>
     </div>
   </section>
@@ -3465,19 +3660,82 @@
         </div>
       </div>
 
-      <section class="weekly-activity" aria-labelledby="sum-week-title">
-        <header class="weekly-activity-header">
-          <div>
-            <div class="summary-eyebrow">Weekly activity</div>
-            <h3 class="weekly-activity-title" id="sum-week-title">Today</h3>
+      <section class="weekly-activity stats-activity-card" aria-label="Activity history">
+        <header class="weekly-activity-header stats-activity-header">
+          <div class="stats-activity-controls">
+            <button type="button" class="stats-view-toggle accent-action edge-shimmer-surface" id="sum-activity-toggle"
+              aria-expanded="false" aria-controls="sum-month-view" onclick="toggleStatsActivityView('summary')">
+              <span id="sum-activity-toggle-label">Month view</span>
+            </button>
+            <div class="streak-pill summary-streak-pill stats-streak-pill" id="sum-streak" aria-label="Current training streak">🔥 1 day streak</div>
           </div>
-          <div class="streak-pill summary-streak-pill" id="sum-streak" aria-label="Current daily streak">🔥 1 day streak</div>
         </header>
-        <div class="weekly-days" id="sum-week-days" role="group" tabindex="0" aria-label="Training activity Sunday through Saturday"></div>
-        <div class="weekly-activity-detail" id="sum-week-detail" role="status" aria-live="polite"></div>
+
+        <div class="stats-activity-stage" id="sum-activity-stage">
+          <div class="stats-week-view" id="sum-week-view" aria-hidden="false">
+            <div class="stats-track-surface">
+              <div class="stats-week-track" id="sum-week-track" role="region" tabindex="0" aria-label="Weekly training activity. Swipe or scroll horizontally through weeks.">
+                <div class="stats-week-pages" id="sum-week-days" role="group" aria-label="Training activity by week"></div>
+              </div>
+              <div class="stats-heatmap-key">
+                <div class="stats-heatmap-legend" aria-label="Activity intensity: less to more sessions">
+                  <span>Less</span>
+                  <i class="heat-level-0" aria-hidden="true"></i>
+                  <i class="heat-level-1" aria-hidden="true"></i>
+                  <i class="heat-level-2" aria-hidden="true"></i>
+                  <i class="heat-level-3" aria-hidden="true"></i>
+                  <i class="heat-level-4" aria-hidden="true"></i>
+                  <span>More</span>
+                </div>
+                <div class="stats-discipline-legend" aria-label="Activity square colors show the most-trained discipline">
+                  <span><i class="legend-kickboxing"></i>Kickboxing</span>
+                  <span><i class="legend-boxing"></i>Boxing</span>
+                  <span><i class="legend-muaythai"></i>Muay Thai</span>
+                </div>
+              </div>
+            </div>
+            <div class="weekly-activity-detail stats-activity-detail" id="sum-week-detail" role="status" aria-live="polite">
+              <span class="stats-week-day-detail" id="sum-week-day-detail" hidden></span>
+            </div>
+          </div>
+
+          <div class="stats-month-view" id="sum-month-view" aria-hidden="true" hidden>
+            <div class="stats-track-surface stats-track-surface--month">
+              <div class="stats-month-weekdays" role="group" aria-label="Days of the week">
+                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+              </div>
+              <div class="stats-month-track" id="sum-month-track" role="region" tabindex="0" aria-label="Daily activity history. Scroll vertically through a seven-column calendar heatmap, Sunday through Saturday."></div>
+            
+              <div class="stats-heatmap-key">
+                <div class="stats-heatmap-legend" aria-label="Activity intensity: less to more sessions">
+                  <span>Less</span>
+                  <i class="heat-level-0" aria-hidden="true"></i>
+                  <i class="heat-level-1" aria-hidden="true"></i>
+                  <i class="heat-level-2" aria-hidden="true"></i>
+                  <i class="heat-level-3" aria-hidden="true"></i>
+                  <i class="heat-level-4" aria-hidden="true"></i>
+                  <span>More</span>
+                </div>
+                <div class="stats-discipline-legend" aria-label="Activity square colors show the most-trained discipline">
+                  <span><i class="legend-kickboxing"></i>Kickboxing</span>
+                  <span><i class="legend-boxing"></i>Boxing</span>
+                  <span><i class="legend-muaythai"></i>Muay Thai</span>
+                </div>
+              </div>
+            </div>
+<div class="weekly-activity-detail stats-activity-detail" id="sum-month-detail" role="status" aria-live="polite">Select a day to see its activity.</div>
+          </div>
+        </div>
       </section>
 
-      <button class="btn-main accent-action edge-shimmer-surface summary-done-button" id="summary-done-button" onclick="closeSummary()">Done</button>
+      <div class="summary-actions">
+        <button class="btn-main accent-action edge-shimmer-surface summary-done-button" id="summary-done-button" type="button" onclick="closeSummary()">Done</button>
+        <button class="summary-stats-button" id="summary-stats-button" type="button" onclick="openStatisticsFromSummary()" aria-label="Open Statistics" title="Statistics">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4,20V12H8v8H4Zm6,0V4h4V20H10Zm6,0V9h4V20H16Z" />
+          </svg>
+        </button>
+      </div>
     </div>
   </section>
 </div>
@@ -3669,9 +3927,8 @@
   };
 
   const DEFAULT_QUICK_PRESETS = {
-    quick: { name: 'Quick', emoji: '⚡', rounds: 3, work: 120, rest: 30, gap: 2, rate: 1.4 },
+    conditioning: { name: 'Condition', emoji: '🔥', rounds: 5, work: 120, rest: 45, gap: 2, rate: 1.4 },
     standard: { name: 'Standard', emoji: '🥊', rounds: 3, work: 180, rest: 60, gap: 2, rate: 1.4 },
-    conditioning: { name: 'Condition', emoji: '🔥', rounds: 5, work: 180, rest: 45, gap: 2, rate: 1.4 },
     endurance: { name: 'Endurance', emoji: '💪', rounds: 5, work: 300, rest: 60, gap: 2, rate: 1.4 }
   };
 
@@ -3731,9 +3988,20 @@
       ? selectedLegacyGroup
       : (hasPresetShape(legacyShared) ? legacyShared : null);
     const normalized = normalizeQuickPresetGroup(source);
-    if (!hasPresetShape(legacyShared)) {
-      try { localStorage.setItem('sc_quick_presets', JSON.stringify(normalized)); } catch (_) {}
-    }
+
+    // One-time migration: update the original Condition preset's 3-minute
+    // default to 2 minutes without overwriting later user-customized values.
+    const conditionDurationMigrationKey = 'sc_condition_preset_2min_v1';
+    try {
+      if (localStorage.getItem(conditionDurationMigrationKey) !== '1') {
+        if (normalized.condition?.work === 180) normalized.condition.work = 120;
+        localStorage.setItem(conditionDurationMigrationKey, '1');
+      }
+    } catch (_) {}
+
+    // Persist the normalized set so retired presets are removed from storage
+    // as well as from the rendered grid.
+    try { localStorage.setItem('sc_quick_presets', JSON.stringify(normalized)); } catch (_) {}
     return normalized;
   }
 
@@ -4083,100 +4351,6 @@
     return days;
   }
 
-  function renderWeeklyActivity() {
-    const container = document.getElementById('sum-week-days');
-    if (!container) return;
-
-    const days = getWeeklyActivityDays();
-    const today = days.find(day => day.isToday) || days[0];
-
-    container.classList.remove('is-animated');
-    container.innerHTML = days.map((day, index) => {
-      const hasActivity = day.sessionCount > 0;
-      const activeClass = hasActivity ? ' has-activity' : '';
-      const todayClass = day.isToday ? ' is-today' : '';
-      const title = `${day.fullLabel}: ${day.sessionCount} ${day.sessionCount === 1 ? 'session' : 'sessions'}${day.workMinutes ? `, ${day.workMinutes} active work minutes` : ''}`;
-
-      return `
-        <button
-          type="button"
-          class="weekly-day${activeClass}${todayClass}"
-          data-date="${day.dateKey}"
-          style="--day-index:${index};--activity-fill:${day.fill.toFixed(3)}"
-          aria-pressed="false"
-          aria-label="${escapeHTML(title)}"
-          title="${escapeHTML(title)}"
-          onclick="selectSummaryActivityDay(this)">
-          <span class="weekly-day-label">${escapeHTML(day.label.slice(0, 3))}</span>
-          <span class="weekly-day-bar" aria-hidden="true">
-            <span class="weekly-day-bar-fill"></span>
-          </span>
-          <span class="weekly-day-count">${day.sessionCount ? `${day.sessionCount}×` : '—'}</span>
-        </button>`;
-    }).join('');
-
-    const todayButton = container.querySelector(`[data-date="${today.dateKey}"]`);
-    if (todayButton) selectSummaryActivityDay(todayButton, false);
-
-  }
-
-  function selectSummaryActivityDay(button, animateDetail = true) {
-    if (!button) return;
-    const container = document.getElementById('sum-week-days');
-    const detail = document.getElementById('sum-week-detail');
-    if (!container || !detail) return;
-
-    const dateKey = button.dataset.date;
-    if (!dateKey) return;
-
-    container.querySelectorAll('.weekly-day').forEach(dayButton => {
-      const selected = dayButton === button;
-      dayButton.classList.toggle('is-selected', selected);
-      dayButton.setAttribute('aria-pressed', selected ? 'true' : 'false');
-    });
-
-    const [year, month, dayOfMonth] = dateKey.split('-').map(Number);
-    const date = new Date(year, month - 1, dayOfMonth);
-    const weekTitle = document.getElementById('sum-week-title');
-    const nextWeekTitle = formatDateWithOrdinal(date);
-    if (weekTitle && weekTitle.textContent !== nextWeekTitle) {
-      weekTitle.textContent = nextWeekTitle;
-      if (animateDetail) animateValueChange(weekTitle, 0, 'up');
-    }
-
-    const sessions = Array.isArray(state.stats.sessionsByDate?.[dateKey])
-      ? state.stats.sessionsByDate[dateKey]
-      : [];
-    const completed = (state.stats.completedDates || []).includes(dateKey);
-    const sessionCount = sessions.length || (completed ? 1 : 0);
-    const workMinutes = Math.round(sessions.reduce((total, session) => {
-      const seconds = Number(session.workDurationSeconds) || 0;
-      const minutes = Number(session.minutes) || 0;
-      return total + (seconds > 0 ? seconds / 60 : minutes);
-    }, 0));
-    const disciplines = [...new Set(
-      sessions.map(session => String(session.discipline || '').trim()).filter(Boolean)
-    )];
-
-    const parts = [];
-    parts.push(`${sessionCount} ${sessionCount === 1 ? 'session' : 'sessions'}`);
-    if (workMinutes > 0) parts.push(`${workMinutes} work min`);
-    if (disciplines.length) parts.push(disciplines.join(', '));
-    if (!sessionCount) parts[0] = 'No sessions recorded';
-
-    detail.textContent = parts.join(' · ');
-
-    if (animateDetail && !prefersReducedMotion()) {
-      detail.animate(
-        [
-          { opacity: .45, transform: 'translateY(3px)' },
-          { opacity: 1, transform: 'translateY(0)' }
-        ],
-        { duration: 190, easing: 'cubic-bezier(.22,1,.36,1)' }
-      );
-    }
-  }
-
   /* =====================================================================
      05a. Statistics screen — aggregates, weekly activity and month heatmap
      ===================================================================== */
@@ -4200,11 +4374,12 @@
   let statsMonthDates = [];
   let statsMonthIndex = 0;
   let statsMonthScrollFrame = null;
+  let statsSelectedMonthDate = '';
   let statsMonthlyExpanded = false;
   let statsActivityTransitionTimer = null;
   let statsWeekStartDate = null;
   let statsSelectedWeekDate = '';
-  let statsWeekScrollFrame = null;
+  const statsWeekScrollFrames = new WeakMap();
 
   function normalizeStatsDiscipline(value) {
     return String(value || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
@@ -4415,7 +4590,7 @@
 
   function buildStatsDisciplineCard(container) {
     const tabs = Object.entries(STATS_DISCIPLINES).map(([key, meta]) => `
-      <button type="button" class="stats-discipline-tab stats-discipline-tab--${meta.className}"
+      <button type="button" class="stats-discipline-tab stats-discipline-tab--${meta.className} edge-shimmer-surface"
         data-discipline="${key}" aria-pressed="false" onclick="selectStatsDiscipline('${key}')">
         <span class="stats-discipline-tab-icon" aria-hidden="true">${meta.icon}</span>
         <span class="stats-discipline-tab-name">${meta.label}</span>
@@ -4452,6 +4627,18 @@
         </section>
       </article>`;
     statsDisciplineMarkupReady = true;
+  }
+
+  function updateStatsDisciplineIdentity(meta) {
+    const icon = document.getElementById('stats-discipline-icon');
+    const name = document.getElementById('stats-discipline-name');
+    if (!icon || !name) return;
+    if (icon.textContent === meta.icon && name.textContent === meta.label) return;
+
+    icon.textContent = meta.icon;
+    name.textContent = meta.label;
+    animateValueChange(icon, 0, 'up');
+    animateValueChange(name, 22, 'up');
   }
 
   function updateStatsDisciplineBreakdown(totals) {
@@ -4494,8 +4681,7 @@
 
     const share = totalRounds > 0 ? Math.round(selected.rounds / totalRounds * 100) : 0;
     const averageRounds = selected.sessions > 0 ? Math.round(selected.rounds / selected.sessions) : 0;
-    document.getElementById('stats-discipline-icon').textContent = meta.icon;
-    document.getElementById('stats-discipline-name').textContent = meta.label;
+    updateStatsDisciplineIdentity(meta);
     animateStatsIntegerValue(statsDisciplineAnimations.rounds, document.getElementById('stats-discipline-total'), selected.rounds, value => value.toLocaleString());
     animateStatsIntegerValue(statsDisciplineAnimations.sessions, document.getElementById('stats-discipline-sessions'), selected.sessions, value => value.toLocaleString());
     animateStatsIntegerValue(statsDisciplineAnimations.workTime, document.getElementById('stats-discipline-work-time'), selected.workSeconds, formatStatsDuration);
@@ -4549,12 +4735,6 @@
     statsSelectedDiscipline = isDeselecting ? '' : key;
     if (isDeselecting) resetStatsDisciplineAnimations();
     renderStatsDisciplineBreakdown();
-    const details = document.getElementById('stats-discipline-details');
-    if (statsSelectedDiscipline && details && !prefersReducedMotion()) {
-      details.classList.remove('stats-discipline-details');
-      void details.offsetWidth;
-      details.classList.add('stats-discipline-details');
-    }
   }
 
   function renderStatsInsights(sessions = getStatsSessions()) {
@@ -4626,7 +4806,35 @@
     return sunday;
   }
 
-  function renderStatsWeekPage(weekStart) {
+  function getStatsActivityIds(scope = 'stats') {
+    const summary = scope === 'summary';
+    const prefix = summary ? 'sum' : 'stats';
+    return {
+      weekView: `${prefix}-week-view`,
+      monthView: `${prefix}-month-view`,
+      stage: `${prefix}-activity-stage`,
+      toggle: `${prefix}-activity-toggle`,
+      toggleLabel: `${prefix}-activity-toggle-label`,
+      weekTrack: `${prefix}-week-track`,
+      weekPages: summary ? 'sum-week-days' : 'stats-week-days',
+      weekDayDetail: summary ? 'sum-week-day-detail' : 'stats-week-day-detail',
+      monthTrack: `${prefix}-month-track`,
+      monthDetail: `${prefix}-month-detail`
+    };
+  }
+
+  function isStatsActivityScopeActive(scope, view) {
+    if (!view || view.hidden || !view.getClientRects().length) return false;
+    if (scope === 'summary') {
+      return Boolean(document.getElementById('summary-modal')?.classList.contains('open'));
+    }
+    return Boolean(
+      document.getElementById('view-stats')?.classList.contains('active') &&
+      !document.getElementById('summary-modal')?.classList.contains('open')
+    );
+  }
+
+  function renderStatsWeekPage(weekStart, scope = 'stats') {
     const days = getWeeklyActivityDays(weekStart);
     const markup = days.map((day, index) => {
       const title = `${day.fullLabel}: ${day.sessionCount} ${day.sessionCount === 1 ? 'session' : 'sessions'}${day.workMinutes ? `, ${day.workMinutes} active work minutes` : ''}`;
@@ -4636,7 +4844,7 @@
         <button type="button" class="weekly-day${day.sessionCount ? ' has-activity' : ''}${day.isToday ? ' is-today' : ''}${selected ? ' is-selected' : ''}${disciplineClass}"
           data-date="${day.dateKey}" style="--day-index:${index};--activity-fill:${day.fill.toFixed(3)}"
           aria-pressed="${selected}" aria-label="${escapeHTML(title)}" title="${escapeHTML(title)}"
-          onclick="selectStatsActivityDay(this)">
+          onclick="selectStatsActivityDay(this, '${scope}')">
           <span class="weekly-day-label">${escapeHTML(day.label.slice(0, 3))}</span>
           <span class="weekly-day-bar" aria-hidden="true"><span class="weekly-day-bar-fill">${day.disciplineSegments.map(segment => `<span class="weekly-day-bar-segment weekly-day-bar-segment--${STATS_DISCIPLINES[segment.key]?.className || 'other'}" style="--work-share:${segment.share.toFixed(2)}%"></span>`).join('')}</span></span>
           <span class="weekly-day-count">${day.sessionCount ? `${day.sessionCount}×` : '—'}</span>
@@ -4645,25 +4853,25 @@
     return `<section class="stats-week-page" data-week-start="${formatDateKey(weekStart)}" aria-label="Week beginning ${escapeHTML(days[0].fullLabel)}"><div class="weekly-days stats-weekly-days is-animated" role="group" aria-label="Sunday through Saturday">${markup}</div></section>`;
   }
 
-  function selectStatsActivityDay(button) {
+  function selectStatsActivityDay(button, scope = 'stats') {
     if (!button) return;
     const dateKey = button.dataset.date;
     if (!dateKey) return;
-    const [year, month, day] = dateKey.split('-').map(Number);
-    statsWeekStartDate = getStatsWeekStart(new Date(year, month - 1, day));
+    const ids = getStatsActivityIds(scope);
+    statsWeekStartDate = getStatsWeekStart(new Date(`${dateKey}T00:00:00`));
     statsSelectedWeekDate = dateKey;
-    renderStatsInsights();
-    const container = document.getElementById('stats-week-days');
+    const container = document.getElementById(ids.weekPages);
     container?.querySelectorAll('.weekly-day').forEach(dayButton => {
       const selected = dayButton === button;
       dayButton.classList.toggle('is-selected', selected);
       dayButton.setAttribute('aria-pressed', String(selected));
     });
-    const dayDetail = document.getElementById('stats-week-day-detail');
+    const dayDetail = document.getElementById(ids.weekDayDetail);
     if (dayDetail) {
       dayDetail.hidden = false;
       setStatsAnimatedText(dayDetail, formatStatsActivityDetail(dateKey), 'up');
     }
+    if (scope === 'stats') renderStatsInsights();
   }
 
   function makeStatsWeekStartOffset(weekStart, offset) {
@@ -4672,31 +4880,30 @@
     return date;
   }
 
-  function renderStatsWeeklyActivity({ recenterToday = false } = {}) {
-    const container = document.getElementById('stats-week-days');
-    const track = document.getElementById('stats-week-track');
+  function renderStatsWeeklyActivity({ recenterToday = false, scope = 'stats' } = {}) {
+    const ids = getStatsActivityIds(scope);
+    const container = document.getElementById(ids.weekPages);
+    const track = document.getElementById(ids.weekTrack);
     if (!container || !track) return;
 
-    if (statsWeekScrollFrame !== null) cancelAnimationFrame(statsWeekScrollFrame);
-    statsWeekScrollFrame = null;
+    const pendingScrollFrame = statsWeekScrollFrames.get(track);
+    if (pendingScrollFrame !== undefined) cancelAnimationFrame(pendingScrollFrame);
+    statsWeekScrollFrames.delete(track);
 
     if (recenterToday || !statsWeekStartDate) {
       statsWeekStartDate = getStatsWeekStart(new Date());
       statsSelectedWeekDate = formatDateKey(new Date());
-    } else if (statsSelectedWeekDate) {
-      const [selectedYear, selectedMonth, selectedDay] = statsSelectedWeekDate.split('-').map(Number);
-      statsWeekStartDate = getStatsWeekStart(new Date(selectedYear, selectedMonth - 1, selectedDay));
     }
 
     const firstWeek = makeStatsWeekStartOffset(statsWeekStartDate, -4);
     const pages = Array.from({ length: 9 }, (_, index) =>
-      renderStatsWeekPage(makeStatsWeekStartOffset(firstWeek, index))
+      renderStatsWeekPage(makeStatsWeekStartOffset(firstWeek, index), scope)
     );
     container.innerHTML = pages.join('');
 
     const selectedDay = statsSelectedWeekDate || formatDateKey(new Date());
     const selectedButton = container.querySelector(`.weekly-day[data-date="${selectedDay}"]`);
-    const dayDetail = document.getElementById('stats-week-day-detail');
+    const dayDetail = document.getElementById(ids.weekDayDetail);
     if (selectedButton) {
       selectedButton.classList.add('is-selected');
       selectedButton.setAttribute('aria-pressed', 'true');
@@ -4713,24 +4920,25 @@
     }
 
     if (!track.dataset.scrollReady) {
-      track.addEventListener('scroll', handleStatsWeekScroll, { passive: true });
+      track.addEventListener('scroll', () => handleStatsWeekScroll(scope), { passive: true });
       track.dataset.scrollReady = 'true';
     }
 
     requestAnimationFrame(() => {
-      const pages = [...container.querySelectorAll('.stats-week-page')];
-      const activeIndex = Math.max(0, pages.findIndex(page => page.dataset.weekStart === formatDateKey(statsWeekStartDate)));
+      const pageElements = [...container.querySelectorAll('.stats-week-page')];
+      const activeIndex = Math.max(0, pageElements.findIndex(page => page.dataset.weekStart === formatDateKey(statsWeekStartDate)));
       track.style.scrollBehavior = 'auto';
       track.scrollLeft = activeIndex * track.clientWidth;
       requestAnimationFrame(() => { track.style.scrollBehavior = ''; });
     });
   }
 
-  function extendStatsWeekTrack(track, direction) {
-    if (!track) return;
-    const container = document.getElementById('stats-week-days');
-    const pages = container?.querySelectorAll('.stats-week-page');
-    if (!container || !pages?.length) return;
+  function extendStatsWeekTrack(track, direction, scope = 'stats') {
+    if (!track || track.dataset.weekAdjusting === 'true') return;
+    const ids = getStatsActivityIds(scope);
+    const container = document.getElementById(ids.weekPages);
+    const pages = container ? [...container.querySelectorAll('.stats-week-page')] : [];
+    if (!container || !pages.length) return;
 
     const edgePage = direction < 0 ? pages[0] : pages[pages.length - 1];
     const [year, month, day] = edgePage.dataset.weekStart.split('-').map(Number);
@@ -4738,47 +4946,85 @@
     const starts = Array.from({ length: 3 }, (_, index) =>
       makeStatsWeekStartOffset(edgeStart, direction < 0 ? index - 3 : index + 1)
     );
-    const markup = starts.map(weekStart => renderStatsWeekPage(weekStart)).join('');
+    const markup = starts.map(weekStart => renderStatsWeekPage(weekStart, scope)).join('');
     const template = document.createElement('template');
     template.innerHTML = markup;
 
     if (direction < 0) {
-      const oldWidth = track.scrollWidth;
+      const trackRect = track.getBoundingClientRect();
+      const viewportCenter = trackRect.left + track.clientLeft + track.clientWidth / 2;
+      const anchorPage = pages.reduce((closest, page) => {
+        const rect = page.getBoundingClientRect();
+        const closestRect = closest.getBoundingClientRect();
+        const pageDistance = Math.abs(rect.left + rect.width / 2 - viewportCenter);
+        const closestDistance = Math.abs(closestRect.left + closestRect.width / 2 - viewportCenter);
+        return pageDistance < closestDistance ? page : closest;
+      }, pages[0]);
+      const anchorLeftBefore = anchorPage.getBoundingClientRect().left;
+      const previousBehavior = track.style.scrollBehavior;
+      const previousSnap = track.style.scrollSnapType;
+      const previousAnchor = track.style.overflowAnchor;
+
+      track.dataset.weekAdjusting = 'true';
+      track.style.scrollBehavior = 'auto';
+      track.style.scrollSnapType = 'none';
+      track.style.overflowAnchor = 'none';
       container.prepend(template.content);
-      track.scrollLeft += track.scrollWidth - oldWidth;
+
+      // Keep the same existing week at the same screen coordinate. This correction
+      // must be instant; smooth scrolling here can retrigger the edge loader.
+      const anchorLeftAfter = anchorPage.getBoundingClientRect().left;
+      track.scrollLeft += anchorLeftAfter - anchorLeftBefore;
+      void track.offsetWidth;
+
+      requestAnimationFrame(() => {
+        track.style.scrollBehavior = previousBehavior;
+        track.style.scrollSnapType = previousSnap;
+        track.style.overflowAnchor = previousAnchor;
+        delete track.dataset.weekAdjusting;
+      });
     } else {
       container.append(template.content);
     }
   }
 
-  function handleStatsWeekScroll() {
-    if (statsWeekScrollFrame !== null) cancelAnimationFrame(statsWeekScrollFrame);
-    statsWeekScrollFrame = requestAnimationFrame(() => {
-      statsWeekScrollFrame = null;
-      const track = document.getElementById('stats-week-track');
-      const container = document.getElementById('stats-week-days');
-      if (!track || !container) return;
+  function handleStatsWeekScroll(scope = 'stats') {
+    const ids = getStatsActivityIds(scope);
+    const track = document.getElementById(ids.weekTrack);
+    if (!track || track.dataset.weekAdjusting === 'true') return;
+
+    const pendingScrollFrame = statsWeekScrollFrames.get(track);
+    if (pendingScrollFrame !== undefined) cancelAnimationFrame(pendingScrollFrame);
+    const frame = requestAnimationFrame(() => {
+      statsWeekScrollFrames.delete(track);
+      const container = document.getElementById(ids.weekPages);
+      const view = document.getElementById(ids.weekView);
+      if (!track.isConnected || !container || !isStatsActivityScopeActive(scope, view) || statsMonthlyExpanded || track.dataset.weekAdjusting === 'true') return;
 
       const edgeThreshold = Math.max(100, track.clientWidth * 1.15);
-      if (track.scrollLeft < edgeThreshold) extendStatsWeekTrack(track, -1);
-      else if (track.scrollWidth - track.clientWidth - track.scrollLeft < edgeThreshold) extendStatsWeekTrack(track, 1);
+      if (track.scrollLeft < edgeThreshold) extendStatsWeekTrack(track, -1, scope);
+      else if (track.scrollWidth - track.clientWidth - track.scrollLeft < edgeThreshold) extendStatsWeekTrack(track, 1, scope);
 
       const pages = [...container.querySelectorAll('.stats-week-page')];
       if (!pages.length) return;
-      const center = track.scrollLeft + track.clientWidth / 2;
+      const trackRect = track.getBoundingClientRect();
+      const viewportCenter = trackRect.left + track.clientLeft + track.clientWidth / 2;
       const activePage = pages.reduce((closest, page) => {
-        const pageCenter = page.offsetLeft + page.offsetWidth / 2;
-        const closestCenter = closest.offsetLeft + closest.offsetWidth / 2;
-        return Math.abs(pageCenter - center) < Math.abs(closestCenter - center) ? page : closest;
+        const rect = page.getBoundingClientRect();
+        const closestRect = closest.getBoundingClientRect();
+        const pageDistance = Math.abs(rect.left + rect.width / 2 - viewportCenter);
+        const closestDistance = Math.abs(closestRect.left + closestRect.width / 2 - viewportCenter);
+        return pageDistance < closestDistance ? page : closest;
       }, pages[0]);
 
       const [year, month, day] = activePage.dataset.weekStart.split('-').map(Number);
       const nextWeekStart = new Date(year, month - 1, day);
       if (!statsWeekStartDate || formatDateKey(nextWeekStart) !== formatDateKey(statsWeekStartDate)) {
         statsWeekStartDate = nextWeekStart;
-        renderStatsInsights();
+        if (scope === 'stats') renderStatsInsights();
       }
     });
+    statsWeekScrollFrames.set(track, frame);
   }
 
   function getStatsMonthDates() {
@@ -4798,7 +5044,7 @@
     return months;
   }
 
-  function getStatsMonthDayMarkup(date, sessions, todayKey) {
+  function getStatsMonthDayMarkup(date, sessions, todayKey, scope = 'stats') {
     const dateKey = formatDateKey(date);
     const summary = getStatsDateSummary(dateKey, sessions);
     const level = Math.min(4, summary.sessions);
@@ -4814,7 +5060,7 @@
     const aria = `${date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}: ${summary.sessions} ${summary.sessions === 1 ? 'session' : 'sessions'}${summary.rounds ? `, ${summary.rounds} rounds` : ''}${disciplineText}`;
     return `<button type="button" class="${classes}" data-date="${dateKey}"
       aria-pressed="false" aria-label="${escapeHTML(aria)}" title="${escapeHTML(aria)}"
-      onclick="selectStatsMonthDay(this)">${date.getDate()}</button>`;
+      onclick="selectStatsMonthDay(this, true, '${scope}')">${date.getDate()}</button>`;
   }
 
   function buildStatsMonthStarts(firstDate, lastDate) {
@@ -4845,10 +5091,10 @@
     track.style.scrollBehavior = previousBehavior;
   }
 
-  function prependStatsPastDates(track) {
+  function prependStatsPastDates(track, scope = 'stats') {
     if (!track || track.scrollTop > Math.max(72, track.clientHeight * 0.75)) return;
     const grid = track.querySelector('.stats-month-days');
-    const firstButton = grid?.firstElementChild;
+    const firstButton = grid?.querySelector('.stats-month-day');
     if (!grid || !firstButton) return;
 
     const [year, month] = firstButton.dataset.date.split('-').map(Number);
@@ -4857,50 +5103,61 @@
     const startDate = new Date(firstMonth.getFullYear(), firstMonth.getMonth() - 3, 1);
     if (!Number.isFinite(startDate.getTime()) || endDate < startDate) return;
 
+    const trackBounds = track.getBoundingClientRect();
+    const anchor = [...grid.querySelectorAll('.stats-month-day')].find(button => {
+      const bounds = button.getBoundingClientRect();
+      return bounds.bottom > trackBounds.top && bounds.top < trackBounds.bottom;
+    });
+    const anchorDate = anchor?.dataset.date || '';
+    const anchorOffset = anchor ? anchor.getBoundingClientRect().top - trackBounds.top : 0;
+
     const sessions = getStatsSessions();
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const todayKey = formatDateKey(today);
     const markup = [];
     for (const date = new Date(startDate); date <= endDate; date.setDate(date.getDate() + 1)) {
-      markup.push(getStatsMonthDayMarkup(new Date(date), sessions, todayKey));
+      markup.push(getStatsMonthDayMarkup(new Date(date), sessions, todayKey, scope));
     }
 
-    const oldHeight = track.scrollHeight;
-    const oldScrollTop = track.scrollTop;
+    grid.querySelectorAll(':scope > .stats-month-day-spacer').forEach(spacer => spacer.remove());
+    const spacers = '<span class="stats-month-day-spacer" aria-hidden="true"></span>'.repeat(startDate.getDay());
     const template = document.createElement('template');
-    template.innerHTML = markup.join('');
+    template.innerHTML = spacers + markup.join('');
     grid.prepend(template.content);
 
     const newMonthStarts = buildStatsMonthStarts(startDate, endDate);
     statsMonthDates = newMonthStarts.concat(statsMonthDates);
     statsMonthIndex += newMonthStarts.length;
 
-    // Offset the scroll position by the inserted height so the visible dates do not jump.
-    const addedHeight = track.scrollHeight - oldHeight;
-    setStatsMonthScrollTop(track, oldScrollTop + addedHeight);
+    if (anchorDate) {
+      const anchorButton = grid.querySelector(`.stats-month-day[data-date="${anchorDate}"]`);
+      if (anchorButton) {
+        const nextOffset = anchorButton.getBoundingClientRect().top - track.getBoundingClientRect().top;
+        setStatsMonthScrollTop(track, track.scrollTop + nextOffset - anchorOffset);
+      }
+    }
   }
 
-  function appendStatsFutureDates(track) {
+  function appendStatsFutureDates(track, scope = 'stats') {
     if (!track || track.scrollHeight - track.scrollTop - track.clientHeight > Math.max(72, track.clientHeight * 0.75)) return;
     const grid = track.querySelector('.stats-month-days');
     const lastButton = grid?.lastElementChild;
-    if (!grid || !lastButton) return;
+    if (!grid || !lastButton || !lastButton.dataset.date) return;
 
     const [year, month, day] = lastButton.dataset.date.split('-').map(Number);
     const nextDate = new Date(year, month - 1, day + 1);
     if (!Number.isFinite(nextDate.getTime())) return;
-
-    // Append three more complete calendar months only when the user reaches the end.
     const endDate = new Date(nextDate.getFullYear(), nextDate.getMonth() + 3, 0);
     if (!Number.isFinite(endDate.getTime()) || endDate <= nextDate) return;
+
     const sessions = getStatsSessions();
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const todayKey = formatDateKey(today);
     const markup = [];
     for (const date = new Date(nextDate); date <= endDate; date.setDate(date.getDate() + 1)) {
-      markup.push(getStatsMonthDayMarkup(new Date(date), sessions, todayKey));
+      markup.push(getStatsMonthDayMarkup(new Date(date), sessions, todayKey, scope));
     }
 
     const template = document.createElement('template');
@@ -4909,8 +5166,9 @@
     addStatsMonthStartsThrough(endDate);
   }
 
-  function renderStatsMonthActivity({ recenterToday = false } = {}) {
-    const track = document.getElementById('stats-month-track');
+  function renderStatsMonthActivity({ recenterToday = false, scope = 'stats' } = {}) {
+    const ids = getStatsActivityIds(scope);
+    const track = document.getElementById(ids.monthTrack);
     if (!track) return;
 
     if (statsMonthScrollFrame !== null) cancelAnimationFrame(statsMonthScrollFrame);
@@ -4919,7 +5177,7 @@
     const existingDays = [...track.querySelectorAll('.stats-month-day')];
     const hadContent = existingDays.length > 0;
     const previousScrollTop = track.scrollTop;
-    const previousSelectedDate = track.querySelector('.stats-month-day.is-selected')?.dataset.date || '';
+    const previousSelectedDate = track.querySelector('.stats-month-day.is-selected')?.dataset.date || statsSelectedMonthDate;
     const previousFirstDate = existingDays.length ? existingDays[0].dataset.date : '';
     const previousLastDate = existingDays.length ? existingDays[existingDays.length - 1].dataset.date : '';
     const previousActiveMonthKey = getStatsMonthKey(getStatsActiveMonth());
@@ -4933,12 +5191,16 @@
     const previousAnchorDate = previousAnchor?.button.dataset.date || '';
     const previousAnchorOffset = previousAnchor ? previousAnchor.bounds.top - previousTrackBounds.top : 0;
     const sessions = getStatsSessions();
+    const retainedMonthDates = statsMonthDates.slice();
     const initialMonths = getStatsMonthDates();
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const todayKey = formatDateKey(today);
     let firstDate = new Date(initialMonths[0] || getStatsCurrentMonth());
+    if (retainedMonthDates.length && retainedMonthDates[0] < firstDate) {
+      firstDate = new Date(retainedMonthDates[0]);
+    }
     if (previousFirstDate) {
       const [firstYear, firstMonth, firstDay] = previousFirstDate.split('-').map(Number);
       const retainedFirstDate = new Date(firstYear, firstMonth - 1, firstDay);
@@ -4948,6 +5210,11 @@
 
     const initialEndDate = new Date(today.getFullYear(), today.getMonth() + 3, 0);
     let endDate = initialEndDate;
+    const retainedLastMonth = retainedMonthDates[retainedMonthDates.length - 1];
+    if (retainedLastMonth) {
+      const retainedLastDate = new Date(retainedLastMonth.getFullYear(), retainedLastMonth.getMonth() + 1, 0);
+      if (retainedLastDate > endDate) endDate = retainedLastDate;
+    }
     if (previousLastDate) {
       const [lastYear, lastMonth, lastDay] = previousLastDate.split('-').map(Number);
       const retainedEndDate = new Date(lastYear, lastMonth - 1, lastDay);
@@ -4964,28 +5231,39 @@
     const cells = Array.from({ length: totalDays }, (_, index) => {
       const date = new Date(firstDate);
       date.setDate(firstDate.getDate() + index);
-      return getStatsMonthDayMarkup(date, sessions, todayKey);
+      return getStatsMonthDayMarkup(date, sessions, todayKey, scope);
     }).join('');
+    const leadingSpacers = '<span class="stats-month-day-spacer" aria-hidden="true"></span>'.repeat(firstDate.getDay());
 
-    track.innerHTML = `<div class="stats-month-days" role="group" aria-label="Continuous daily activity heatmap">${cells}</div>`;
+    track.innerHTML = `<div class="stats-month-days" role="group" aria-label="Calendar activity heatmap, Sunday through Saturday">${leadingSpacers}${cells}</div>`;
 
     if (!track.dataset.scrollReady) {
-      track.addEventListener('scroll', handleStatsMonthScroll, { passive: true });
+      track.addEventListener('scroll', () => handleStatsMonthScroll(scope), { passive: true });
       track.dataset.scrollReady = 'true';
     }
 
     requestAnimationFrame(() => {
+      if (!isStatsActivityScopeActive(scope, document.getElementById(ids.monthView))) return;
       const retainedSelection = !recenterToday && previousSelectedDate &&
         track.querySelector(`.stats-month-day[data-date="${previousSelectedDate}"]`);
-      const selectedKey = recenterToday || !retainedSelection ? todayKey : previousSelectedDate;
+      const activeMonthAnchor = `${previousActiveMonthKey}-15`;
+      const selectedKey = recenterToday
+        ? todayKey
+        : retainedSelection
+          ? previousSelectedDate
+          : !hadContent && track.querySelector(`.stats-month-day[data-date="${activeMonthAnchor}"]`)
+            ? activeMonthAnchor
+            : todayKey;
       const selectedButton = track.querySelector(`.stats-month-day[data-date="${selectedKey}"]`);
+      const centerKey = recenterToday ? todayKey : !hadContent ? activeMonthAnchor : selectedKey;
+      const centerButton = track.querySelector(`.stats-month-day[data-date="${centerKey}"]`);
       if (recenterToday || !hadContent) {
-        if (selectedButton) {
+        if (centerButton) {
           const trackBounds = track.getBoundingClientRect();
-          const selectedBounds = selectedButton.getBoundingClientRect();
-          const selectedCenter = track.scrollTop + selectedBounds.top - trackBounds.top + selectedBounds.height / 2;
+          const centerBounds = centerButton.getBoundingClientRect();
+          const centerPosition = track.scrollTop + centerBounds.top - trackBounds.top + centerBounds.height / 2;
           const maxScrollTop = Math.max(0, track.scrollHeight - track.clientHeight);
-          const centeredScrollTop = selectedCenter - track.clientHeight / 2;
+          const centeredScrollTop = centerPosition - track.clientHeight / 2;
           setStatsMonthScrollTop(track, Math.max(0, Math.min(maxScrollTop, centeredScrollTop)));
         }
       } else {
@@ -5001,40 +5279,39 @@
           setStatsMonthScrollTop(track, previousScrollTop);
         }
       }
-      if (selectedButton) selectStatsMonthDay(selectedButton, false);
-      renderStatsInsights();
-      handleStatsMonthScroll();
+      if (selectedButton) selectStatsMonthDay(selectedButton, false, scope);
+      if (scope === 'stats') renderStatsInsights();
+      handleStatsMonthScroll(scope);
     });
   }
 
-    function updateStatsActiveMonth() {
-    const month = getStatsActiveMonth();
-    const label = month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-    renderStatsMetricCards();
-    renderStatsInsights();
+  function updateStatsActiveMonth(scope = 'stats') {
+    if (scope === 'stats') {
+      renderStatsMetricCards();
+      renderStatsInsights();
+    }
   }
 
-  function isStatsMonthTrackActive(track = document.getElementById('stats-month-track')) {
-    const monthView = track?.closest('.stats-month-view');
-    const statsView = document.getElementById('view-stats');
+  function isStatsMonthTrackActive(track, scope = 'stats') {
+    const ids = getStatsActivityIds(scope);
+    const monthView = document.getElementById(ids.monthView);
     return Boolean(
       track &&
       statsMonthlyExpanded &&
-      monthView &&
-      !monthView.hidden &&
-      statsView?.classList.contains('active') &&
+      isStatsActivityScopeActive(scope, monthView) &&
       track.getClientRects().length
     );
   }
 
-  function handleStatsMonthScroll() {
+  function handleStatsMonthScroll(scope = 'stats') {
     if (statsMonthScrollFrame !== null) cancelAnimationFrame(statsMonthScrollFrame);
     statsMonthScrollFrame = requestAnimationFrame(() => {
       statsMonthScrollFrame = null;
-      const track = document.getElementById('stats-month-track');
-      if (!isStatsMonthTrackActive(track) || !statsMonthDates.length) return;
-      prependStatsPastDates(track);
-      appendStatsFutureDates(track);
+      const ids = getStatsActivityIds(scope);
+      const track = document.getElementById(ids.monthTrack);
+      if (!isStatsMonthTrackActive(track, scope) || !statsMonthDates.length) return;
+      prependStatsPastDates(track, scope);
+      appendStatsFutureDates(track, scope);
 
       const days = [...track.querySelectorAll('.stats-month-day')];
       if (!days.length) return;
@@ -5045,7 +5322,6 @@
       });
       if (!visibleDays.length) return;
 
-      /* The month with the most visible squares owns the period labels. */
       const visibleMonthCounts = new Map();
       visibleDays.forEach(day => {
         const monthKey = day.dataset.date.slice(0, 7);
@@ -5056,13 +5332,14 @@
       const nextIndex = statsMonthDates.findIndex(date => getStatsMonthKey(date) === monthKey);
       if (nextIndex < 0 || nextIndex === statsMonthIndex) return;
       statsMonthIndex = nextIndex;
-      updateStatsActiveMonth();
+      updateStatsActiveMonth(scope);
     });
   }
 
-  function selectStatsMonthDay(button, animate = true) {
+  function selectStatsMonthDay(button, animate = true, scope = 'stats') {
     if (!button || button.disabled) return;
-    const track = document.getElementById('stats-month-track');
+    const ids = getStatsActivityIds(scope);
+    const track = document.getElementById(ids.monthTrack);
     if (!track) return;
     track.querySelectorAll('.stats-month-day').forEach(day => {
       const selected = day === button;
@@ -5070,27 +5347,56 @@
       day.setAttribute('aria-pressed', String(selected));
     });
 
+    statsSelectedMonthDate = button.dataset.date;
     const [year, month] = button.dataset.date.split('-').map(Number);
     const monthKey = `${year}-${String(month).padStart(2, '0')}`;
     const nextIndex = statsMonthDates.findIndex(date => getStatsMonthKey(date) === monthKey);
     if (nextIndex >= 0 && nextIndex !== statsMonthIndex) {
       statsMonthIndex = nextIndex;
-      updateStatsActiveMonth();
+      updateStatsActiveMonth(scope);
     }
 
-    const detail = document.getElementById('stats-month-detail');
+    const detail = document.getElementById(ids.monthDetail);
     if (!detail) return;
     if (animate) setStatsAnimatedText(detail, formatStatsActivityDetail(button.dataset.date), 'up');
     else detail.textContent = formatStatsActivityDetail(button.dataset.date);
   }
 
-  function toggleStatsActivityView() {
+  function syncStatsActivityView(scope = 'stats', { render = true } = {}) {
+    const ids = getStatsActivityIds(scope);
+    const week = document.getElementById(ids.weekView);
+    const month = document.getElementById(ids.monthView);
+    const toggle = document.getElementById(ids.toggle);
+    const label = document.getElementById(ids.toggleLabel);
+    if (!week || !month || !toggle || !label) return;
+
+    week.hidden = statsMonthlyExpanded;
+    month.hidden = !statsMonthlyExpanded;
+    week.inert = statsMonthlyExpanded;
+    month.inert = !statsMonthlyExpanded;
+    week.setAttribute('aria-hidden', String(statsMonthlyExpanded));
+    month.setAttribute('aria-hidden', String(!statsMonthlyExpanded));
+    toggle.setAttribute('aria-expanded', String(statsMonthlyExpanded));
+    label.textContent = statsMonthlyExpanded ? 'Week view' : 'Month view';
+
+    if (render) {
+      if (statsMonthlyExpanded) renderStatsMonthActivity({ scope });
+      else renderStatsWeeklyActivity({ scope });
+    }
+  }
+
+  function renderSummaryActivityCard() {
+    syncStatsActivityView('summary');
+  }
+
+  function toggleStatsActivityView(scope = 'stats') {
+    const ids = getStatsActivityIds(scope);
     const nextMonthly = !statsMonthlyExpanded;
-    const week = document.getElementById('stats-week-view');
-    const month = document.getElementById('stats-month-view');
-    const stage = document.getElementById('stats-activity-stage');
-    const toggle = document.getElementById('stats-activity-toggle');
-    const label = document.getElementById('stats-activity-toggle-label');
+    const week = document.getElementById(ids.weekView);
+    const month = document.getElementById(ids.monthView);
+    const stage = document.getElementById(ids.stage);
+    const toggle = document.getElementById(ids.toggle);
+    const label = document.getElementById(ids.toggleLabel);
     if (!week || !month || !stage || !toggle || !label) return;
 
     const current = statsMonthlyExpanded ? month : week;
@@ -5114,11 +5420,13 @@
     next.inert = false;
     next.setAttribute('aria-hidden', 'false');
     next.classList.add('is-view-entering');
-    if (nextMonthly) renderStatsMonthActivity({ recenterToday: true });
+    if (nextMonthly) renderStatsMonthActivity({ recenterToday: true, scope });
     else {
-      renderStatsWeeklyActivity({ recenterToday: true });
-      renderStatsMetricCards();
-      renderStatsInsights();
+      renderStatsWeeklyActivity({ recenterToday: true, scope });
+      if (scope === 'stats') {
+        renderStatsMetricCards();
+        renderStatsInsights();
+      }
     }
 
     stage.style.height = `${startHeight}px`;
@@ -5183,54 +5491,16 @@
     statsMetricColorTimer = null;
   }
 
-  function refreshStatsMonthActivityData(sessions = getStatsSessions()) {
-    const track = document.getElementById('stats-month-track');
-    if (!track) return;
-    const days = [...track.querySelectorAll('.stats-month-day')];
-    if (!days.length) {
-      renderStatsMonthActivity({ recenterToday: true });
-      return;
-    }
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const todayKey = formatDateKey(today);
-    const selectedDate = track.querySelector('.stats-month-day.is-selected')?.dataset.date || '';
-
-    days.forEach(button => {
-      const [year, month, day] = button.dataset.date.split('-').map(Number);
-      const date = new Date(year, month - 1, day);
-      const template = document.createElement('template');
-      template.innerHTML = getStatsMonthDayMarkup(date, sessions, todayKey);
-      const updated = template.content.firstElementChild;
-      if (!updated) return;
-
-      const selected = button.dataset.date === selectedDate;
-      button.className = updated.className;
-      button.classList.toggle('is-selected', selected);
-      button.setAttribute('aria-pressed', String(selected));
-      button.setAttribute('aria-label', updated.getAttribute('aria-label'));
-      button.title = updated.title;
-      button.textContent = updated.textContent;
-    });
-
-    if (selectedDate) {
-      const detail = document.getElementById('stats-month-detail');
-      if (detail) detail.textContent = formatStatsActivityDetail(selectedDate);
-    }
-  }
-
   function renderStatsScreen() {
     resetStatsValueAnimations();
     const sessions = getStatsSessions();
-    renderStatsWeeklyActivity();
+    syncStatsActivityView('stats');
     renderStatsMetricCards(sessions);
     animateStatsMetricCardColors();
     renderStatsDisciplineBreakdown(sessions);
     renderStatsInsights(sessions);
     const streak = document.getElementById('stats-current-streak');
     if (streak) streak.textContent = `🔥 ${state.stats.streak || 0} day streak`;
-    if (statsMonthlyExpanded) refreshStatsMonthActivityData(sessions);
   }
 
   let summaryReturnFocus = null;
@@ -5428,7 +5698,6 @@
     const modal = document.getElementById('summary-modal');
     const sheet = document.getElementById('summary-sheet');
     const doneButton = document.getElementById('summary-done-button');
-    const daysContainer = document.getElementById('sum-week-days');
     if (!modal || !sheet) return;
 
     if (summaryCloseTimer !== null) {
@@ -5439,18 +5708,15 @@
     setSummaryMetricValues('rounds', sessionRounds, totalRounds);
 
     summaryReturnFocus = document.activeElement;
-    renderWeeklyActivity();
 
     sheet.classList.remove('summary-content-ready');
     modal.classList.remove('is-closing');
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
+    renderSummaryActivityCard();
 
     requestAnimationFrame(() => {
       sheet.classList.add('summary-content-ready');
-      if (daysContainer && !prefersReducedMotion()) {
-        daysContainer.classList.add('is-animated');
-      }
       scheduleSummaryMetricTotals();
       if (doneButton) doneButton.focus({ preventScroll: true });
     });
@@ -5582,6 +5848,16 @@
     openSummarySheet(sessionRounds, state.stats.totalRounds);
   }
 
+  function openStatisticsFromSummary() {
+    const modal = document.getElementById('summary-modal');
+    if (modal?.classList.contains('open')) {
+      summaryReturnFocus = null;
+      closeSummary();
+    }
+    switchView('stats');
+    document.getElementById('tab-stats')?.focus({ preventScroll: true });
+  }
+
   function closeSummary() {
     const modal = document.getElementById('summary-modal');
     if (!modal || !modal.classList.contains('open')) return;
@@ -5589,7 +5865,6 @@
     cancelSummaryMetricAnimations();
     modal.classList.remove('open');
     document.getElementById('summary-sheet')?.classList.remove('summary-content-ready');
-    document.getElementById('sum-week-days')?.classList.remove('is-animated');
     modal.classList.add('is-closing');
     modal.setAttribute('aria-hidden', 'true');
 
@@ -5757,7 +6032,7 @@
     const display = `${(tenths / 10).toFixed(1)}s`;
     if (state.gapLastDisplay !== display) {
       timer.textContent = display;
-      timer.setAttribute('aria-label', `Execution gap: ${(tenths / 10).toFixed(1)} seconds remaining`);
+      timer.setAttribute('aria-label', `Combo duration: ${(tenths / 10).toFixed(1)} seconds remaining`);
       state.gapLastDisplay = display;
     }
   }
@@ -6376,6 +6651,73 @@
     flushPendingValueChanges(viewName);
   }
 
+  /* ---------------------------------------------------------------------
+     09a. Touch swipe navigation between adjacent main views
+     --------------------------------------------------------------------- */
+  function setupPageSwipeNavigation() {
+    const shell = document.querySelector('.app-shell');
+    if (!shell || shell.dataset.pageSwipeReady === 'true') return;
+    shell.dataset.pageSwipeReady = 'true';
+
+    const pageOrder = ['setup', 'train', 'stats'];
+    const ignoredTargets = [
+      'input', 'select', 'textarea', '[contenteditable="true"]', '[role="slider"]',
+      '.nav-pills', '.stats-week-track', '[data-no-page-swipe]'
+    ].join(', ');
+    let swipeStart = null;
+
+    shell.addEventListener('touchstart', event => {
+      if (event.touches.length !== 1) {
+        swipeStart = null;
+        return;
+      }
+
+      const target = event.target instanceof Element ? event.target : null;
+      const activeView = document.querySelector('.view.active');
+      if (!target || target.closest(ignoredTargets) || !activeView || !activeView.contains(target)) {
+        swipeStart = null;
+        return;
+      }
+
+      const touch = event.touches[0];
+      swipeStart = {
+        x: touch.clientX,
+        y: touch.clientY,
+        startedAt: Date.now(),
+        viewName: activeView.id.replace(/^view-/, '')
+      };
+    }, { passive: true });
+
+    shell.addEventListener('touchend', event => {
+      const start = swipeStart;
+      swipeStart = null;
+      if (!start || event.changedTouches.length !== 1) return;
+
+      const touch = event.changedTouches[0];
+      const deltaX = touch.clientX - start.x;
+      const deltaY = touch.clientY - start.y;
+      const elapsed = Date.now() - start.startedAt;
+      if (Math.abs(deltaX) < 64 || Math.abs(deltaX) < Math.abs(deltaY) * 1.3 || elapsed > 900) return;
+
+      const activeView = document.querySelector('.view.active');
+      if (!activeView || activeView.id !== `view-${start.viewName}`) return;
+
+      const currentIndex = pageOrder.indexOf(start.viewName);
+      if (currentIndex < 0) return;
+      const nextView = pageOrder[currentIndex + (deltaX < 0 ? 1 : -1)];
+      if (!nextView) return;
+
+      // A swipe may begin over a button or link; cancel its synthetic click
+      // only after the gesture has clearly qualified as page navigation.
+      event.preventDefault();
+      switchView(nextView);
+    }, { passive: false });
+
+    shell.addEventListener('touchcancel', () => {
+      swipeStart = null;
+    }, { passive: true });
+  }
+
   function handleRoutineCardKeydown(event, name) {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
@@ -6694,6 +7036,20 @@
     return `${value} sec`;
   }
 
+  function formatPresetCardDuration(seconds) {
+    const value = Math.max(0, Math.round(Number(seconds) || 0));
+    if (value >= 60) {
+      const minutes = Math.floor(value / 60);
+      const remainder = value % 60;
+      return remainder ? `${minutes}:${String(remainder).padStart(2, '0')}` : `${minutes}:00`;
+    }
+    return `${value}s`;
+  }
+
+  function formatPresetRestDuration(seconds) {
+    return `${Math.max(0, Math.round(Number(seconds) || 0))}s`;
+  }
+
   function saveQuickPresets() {
     localStorage.setItem('sc_quick_presets', JSON.stringify(state.quickPresets));
   }
@@ -6704,9 +7060,18 @@
     const presets = state.quickPresets;
     grid.innerHTML = Object.entries(presets).map(([id, preset]) => `
       <button type="button" class="preset-btn edge-shimmer-surface" data-preset-id="${id}"
-        aria-label="Apply ${escapeHTML(preset.name)} to ${escapeHTML(getDisciplineLabel(state.discipline))}. Press and hold to save the current Settings values into this shared preset template.">
-        <strong>${escapeHTML(preset.emoji)} ${escapeHTML(preset.name)}</strong>
-        <span>${preset.rounds} rounds · ${formatPresetDuration(preset.work)} : ${formatPresetDuration(preset.rest)}</span>
+        aria-label="Apply ${escapeHTML(preset.name)}: ${preset.rounds} rounds, ${formatPresetDuration(preset.work)} work, ${formatPresetDuration(preset.rest)} rest. Press and hold to save the current settings into this preset.">
+        <span class="preset-btn-heading">
+          <span class="preset-btn-emoji" aria-hidden="true">${escapeHTML(preset.emoji)}</span>
+          <strong>${escapeHTML(preset.name)}</strong>
+        </span>
+        <span class="preset-btn-meta">
+          <span class="preset-btn-rounds">${preset.rounds} RDS</span>
+          <span class="preset-btn-durations">
+            <span class="preset-btn-duration is-work" title="Work duration"><i aria-hidden="true"></i>${formatPresetCardDuration(preset.work)}</span>
+            <span class="preset-btn-duration is-rest" title="Rest duration"><i aria-hidden="true"></i>${formatPresetRestDuration(preset.rest)}</span>
+          </span>
+        </span>
       </button>
     `).join('');
   }
@@ -6719,9 +7084,27 @@
   let suppressPresetClickId = null;
   let suppressPresetClickReset = null;
 
+  let presetStatusFadeTimer = null;
+  let presetStatusClearTimer = null;
+
   function showPresetStatus(message) {
     const status = document.getElementById('preset-status');
-    if (status) status.textContent = message;
+    if (!status) return;
+
+    if (presetStatusFadeTimer !== null) clearTimeout(presetStatusFadeTimer);
+    if (presetStatusClearTimer !== null) clearTimeout(presetStatusClearTimer);
+
+    status.textContent = message;
+    status.classList.add('is-visible');
+
+    presetStatusFadeTimer = window.setTimeout(() => {
+      status.classList.remove('is-visible');
+      presetStatusFadeTimer = null;
+      presetStatusClearTimer = window.setTimeout(() => {
+        status.textContent = '';
+        presetStatusClearTimer = null;
+      }, 280);
+    }, 5000);
   }
 
   function suppressPresetClickFor(id) {
@@ -6761,7 +7144,7 @@
 
     saveQuickPresets();
     renderQuickPresets();
-    showPresetStatus(`Updated ${preset.name} template. ${getDisciplineLabel(state.discipline)} settings remain saved independently.`);
+    showPresetStatus(`${preset.name} preset settings saved. Tap to apply to selected a discipline.`);
     return true;
   }
 
@@ -6850,14 +7233,15 @@
     // saveConfig compares against the previous config and animates only values
     // that actually changed in the selected preset.
     saveConfig();
+    showPresetStatus(`${preset.name} preset applied to ${getDisciplineLabel(state.discipline)}.`);
   }
 
   /* =====================================================================
-     12. Collapsible settings cards
+     12. Statistics data-management disclosure
      ===================================================================== */
   function setupSettingsCardCollapsibles() {
-    const cards = document.querySelectorAll('#view-setup .settings-card, #view-stats .stats-data-management');
-    cards.forEach((card, index) => {
+    const cards = document.querySelectorAll('#view-stats .stats-data-management');
+    cards.forEach(card => {
       if (card.dataset.collapsibleReady === 'true') return;
 
       const header = card.firstElementChild;
@@ -6870,9 +7254,7 @@
       const content = document.createElement('div');
       const inner = document.createElement('div');
       content.className = 'settings-card-content';
-      content.id = card.id === 'stats-data-management-card'
-        ? 'stats-data-management-content'
-        : `settings-card-content-${index + 1}`;
+      content.id = 'stats-data-management-content';
       inner.className = 'settings-card-content-inner';
 
       let node = headerContainer.nextSibling;
@@ -6993,6 +7375,7 @@
   selectDiscipline(state.discipline);
   setupQuickPresetInteractions();
   setupSettingsCardCollapsibles();
+  setupPageSwipeNavigation();
 </script>
 </body>
 </html>
