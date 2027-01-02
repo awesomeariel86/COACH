@@ -327,6 +327,29 @@
     .main-nav .nav-pill { flex: 1; }
 
     .view { display: none; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
+    .view.is-page-swipe-current,
+    .view.is-page-swipe-preview { animation: none !important; will-change: transform; }
+    .view.is-page-swipe-preview {
+      display: flex !important;
+      position: fixed;
+      z-index: 50;
+      top: var(--swipe-view-top, 0px);
+      right: auto;
+      bottom: 0;
+      left: var(--swipe-view-left, 0px);
+      width: var(--swipe-view-width, 100vw);
+      max-width: none;
+      min-height: 0;
+      margin: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--bg);
+      pointer-events: none;
+      transform: translate3d(var(--swipe-view-offset, 100%), 0, 0);
+    }
+    .view.is-page-swipe-settling { transition: transform 260ms var(--motion-spring) !important; }
+    .view.active.is-page-swipe-enter-suppressed { animation: none !important; }
 
     .streak-pill {
       display: inline-flex;
@@ -949,11 +972,36 @@
       border-radius: 14px;
       background: var(--surface-soft);
     }
-    .setting-stepper--rounds { background: var(--cobalt-soft); }
-    .setting-stepper--work { background: var(--brand-accent-soft); }
-    .setting-stepper--rest { background: var(--phase-recovery-soft); }
-    .setting-stepper--gap { background: var(--sky-soft); }
-    .setting-stepper--voice { background: var(--surface-soft); }
+    .setting-stepper--rounds {
+      --stepper-button-color: var(--cobalt);
+      --stepper-button-soft: var(--cobalt-soft);
+      --edge-shimmer-color: var(--cobalt);
+      background: var(--cobalt-soft);
+    }
+    .setting-stepper--work {
+      --stepper-button-color: var(--brand-accent);
+      --stepper-button-soft: var(--brand-accent-soft);
+      --edge-shimmer-color: var(--brand-accent);
+      background: var(--brand-accent-soft);
+    }
+    .setting-stepper--rest {
+      --stepper-button-color: var(--phase-recovery);
+      --stepper-button-soft: var(--phase-recovery-soft);
+      --edge-shimmer-color: var(--phase-recovery);
+      background: var(--phase-recovery-soft);
+    }
+    .setting-stepper--gap {
+      --stepper-button-color: var(--sky);
+      --stepper-button-soft: var(--sky-soft);
+      --edge-shimmer-color: var(--sky);
+      background: var(--sky-soft);
+    }
+    .setting-stepper--voice {
+      --stepper-button-color: var(--ink-muted);
+      --stepper-button-soft: var(--surface-soft);
+      --edge-shimmer-color: var(--ink-muted);
+      background: var(--surface-soft);
+    }
     .setting-stepper input[type="number"] {
       width: 54px;
       min-width: 0;
@@ -977,10 +1025,10 @@
       height: 34px;
       flex: 0 0 34px;
       padding: 0;
-      border: 1px solid transparent;
+      border: 1px solid color-mix(in srgb, var(--stepper-button-color, var(--ink)) 20%, var(--border));
       border-radius: 10px;
-      background: var(--surface);
-      color: var(--ink);
+      background: var(--stepper-button-soft, var(--surface-soft));
+      color: var(--stepper-button-color, var(--ink));
       font-size: 1.1rem;
       font-weight: 750;
       line-height: 1;
@@ -991,16 +1039,23 @@
     }
     @media (hover: hover) and (pointer: fine) {
       .stepper-btn:hover {
-        color: var(--brand-accent);
-        border-color: color-mix(in srgb, var(--brand-accent) 28%, var(--border));
-        background: var(--brand-accent-soft);
-        box-shadow: 0 3px 9px color-mix(in srgb, var(--brand-accent) 12%, transparent);
+        color: var(--stepper-button-color, var(--ink));
+        border-color: color-mix(in srgb, var(--stepper-button-color, var(--ink)) 34%, var(--border));
+        background: color-mix(in srgb, var(--stepper-button-soft, var(--surface-soft)) 82%, var(--stepper-button-color, var(--ink)) 18%);
+        box-shadow: 0 3px 9px color-mix(in srgb, var(--stepper-button-color, var(--brand-accent)) 12%, transparent);
       }
     }
     .stepper-btn:focus-visible {
-      outline: 2px solid color-mix(in srgb, var(--coral) 55%, transparent);
+      outline: 2px solid color-mix(in srgb, var(--stepper-button-color, var(--coral)) 55%, transparent);
       outline-offset: 2px;
     }
+    /* The shimmer element defines its own default color, so bind each button
+       directly to the same semantic color as its stepper category. */
+    .setting-stepper--rounds .stepper-btn.edge-shimmer-surface { --edge-shimmer-color: var(--cobalt); }
+    .setting-stepper--work .stepper-btn.edge-shimmer-surface { --edge-shimmer-color: var(--brand-accent); }
+    .setting-stepper--rest .stepper-btn.edge-shimmer-surface { --edge-shimmer-color: var(--phase-recovery); }
+    .setting-stepper--gap .stepper-btn.edge-shimmer-surface { --edge-shimmer-color: var(--sky); }
+    .setting-stepper--voice .stepper-btn.edge-shimmer-surface { --edge-shimmer-color: var(--ink-muted); }
 
     .combo-discipline-select {
       flex: 0 1 220px;
@@ -2287,8 +2342,21 @@
       .combo-pill-item > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
       .remove-icon { flex: 0 0 44px; min-width: 44px; min-height: 44px; }
       .settings-actions > button { min-height: 44px; }
-      .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-      .preset-btn { min-height: 68px; padding: 8px 9px; }
+      .preset-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: minmax(68px, auto);
+        grid-auto-flow: row;
+        gap: 6px;
+      }
+      .preset-btn { min-width: 0; min-height: 68px; padding: 7px 6px; gap: 5px; }
+      .preset-btn-heading { gap: 4px; }
+      .preset-btn-emoji { width: 21px; height: 21px; flex-basis: 21px; font-size: .76rem; }
+      .preset-btn strong { font-size: .66rem; }
+      .preset-btn-meta { grid-template-columns: max-content minmax(0, 1fr); gap: 2px; }
+      .preset-btn-rounds { padding: 2px 2px; font-size: .48rem; letter-spacing: 0; }
+      .preset-btn-durations { gap: 1px; font-size: .48rem; }
+      .preset-btn-duration { gap: 1px; }
+      .preset-btn-duration i { width: 4px; height: 4px; flex-basis: 4px; }
     }
 
     /* Extra-short phones: prioritize a readable cue over oversized timer art. */
@@ -3414,7 +3482,7 @@
     <!-- Customize: per-discipline workout settings. -->
     <div class="settings-card edge-shimmer-surface">
       <h2 class="section-title settings-card-title">Settings</h2>
-      <p class="section-subtitle section-subtitle--spaced">Adjust your rounds, work and rest lengths, and other settings.<br>Press and hold to save a preset to the current settings.</p>
+      <p class="section-subtitle section-subtitle--spaced">Press and hold to save a preset to the current settings.</p>
       <div class="preset-grid" id="preset-grid" aria-label="Training presets">
         <!-- Preset buttons are rendered from saved preset settings. -->
       </div>
@@ -3778,6 +3846,9 @@
   const VALUE_CHANGE_SETTING_KEYS = ['rounds', 'work', 'rest', 'gap', 'rate'];
   const valueChangeCleanup = new WeakMap();
   const pendingValueChanges = new Map();
+  const cfgNumberAnimations = new WeakMap();
+  const pendingCfgNumberChanges = new Map();
+  const CFG_NUMBER_ANIMATION_DURATION = 250;
 
   function animateValueChange(element, delayMs = 0, direction = 'up') {
     if (!element || !element.classList) return;
@@ -3831,6 +3902,15 @@
         animateValueChange(element, motion.delayMs, motion.direction);
       }
     });
+
+    pendingCfgNumberChanges.forEach((motion, field) => {
+      if (!field.isConnected) {
+        pendingCfgNumberChanges.delete(field);
+      } else if (field.closest('.view') === activeView) {
+        pendingCfgNumberChanges.delete(field);
+        animateCfgNumberChange(field, motion.fromValue, motion.toValue, motion.delayMs);
+      }
+    });
   }
 
   function clearPendingValueChangesWithin(container) {
@@ -3840,6 +3920,73 @@
     });
   }
 
+  function cancelCfgNumberChange(field) {
+    if (!field) return;
+    pendingCfgNumberChanges.delete(field);
+    const active = cfgNumberAnimations.get(field);
+    if (!active) return;
+    if (active.frame !== null) cancelAnimationFrame(active.frame);
+    if (active.delayTimer !== null) clearTimeout(active.delayTimer);
+    cfgNumberAnimations.delete(field);
+  }
+
+  function animateCfgNumberChange(field, fromValue, toValue, delayMs = 0) {
+    if (!field) return;
+    const target = Number(toValue);
+    if (!Number.isFinite(target)) return;
+
+    const active = cfgNumberAnimations.get(field);
+    const start = active && Number.isFinite(active.currentValue)
+      ? active.currentValue
+      : Number(fromValue);
+    cancelCfgNumberChange(field);
+    if (!Number.isFinite(start)) {
+      field.value = String(target);
+      return;
+    }
+
+    const step = field.getAttribute('step') || '1';
+    const precision = Math.min(4, (step.split('.')[1] || '').length);
+    const format = value => String(Number(value.toFixed(precision)));
+    const finish = animation => {
+      field.value = String(target);
+      if (cfgNumberAnimations.get(field) === animation) cfgNumberAnimations.delete(field);
+    };
+
+    const parentView = field.closest('.view');
+    if (parentView && !parentView.classList.contains('active')) {
+      pendingCfgNumberChanges.set(field, { fromValue: start, toValue: target, delayMs });
+      return;
+    }
+
+    if (prefersReducedMotion() || start === target) {
+      field.value = String(target);
+      return;
+    }
+
+    const animation = { frame: null, delayTimer: null, currentValue: start };
+    cfgNumberAnimations.set(field, animation);
+    field.value = format(start);
+
+    const begin = () => {
+      animation.delayTimer = null;
+      const startTime = performance.now();
+      const update = now => {
+        const progress = Math.min(1, (now - startTime) / CFG_NUMBER_ANIMATION_DURATION);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const value = start + (target - start) * eased;
+        animation.currentValue = Number(format(value));
+        field.value = format(value);
+        if (progress < 1) animation.frame = requestAnimationFrame(update);
+        else finish(animation);
+      };
+      animation.frame = requestAnimationFrame(update);
+    };
+
+    if (delayMs > 0) animation.delayTimer = window.setTimeout(begin, delayMs);
+    else begin();
+  }
+
   function animateChangedSettings(previousConfig, nextConfig) {
     if (!previousConfig || !nextConfig) return;
     VALUE_CHANGE_SETTING_KEYS.forEach((key, index) => {
@@ -3847,8 +3994,7 @@
       const nextValue = Number(nextConfig[key]);
       if (previousValue === nextValue) return;
       const field = document.getElementById(`cfg-${key}`);
-      const direction = nextValue > previousValue ? 'up' : 'down';
-      if (field) animateValueChange(field, index * 22, direction);
+      if (field) animateCfgNumberChange(field, previousValue, nextValue, index * 22);
     });
   }
 
@@ -4025,7 +4171,7 @@
       rounds: bounded('rounds', DEFAULT_TRAINING_CONFIG.rounds, 1, 15),
       work: bounded('work', DEFAULT_TRAINING_CONFIG.work, 15, 600),
       rest: bounded('rest', DEFAULT_TRAINING_CONFIG.rest, 10, 300),
-      gap: Number((Math.round(bounded('gap', DEFAULT_TRAINING_CONFIG.gap, 1, 15, false) / 0.5) * 0.5).toFixed(1)),
+      gap: Number(bounded('gap', DEFAULT_TRAINING_CONFIG.gap, 1, 15, false).toFixed(1)),
       rate: Number((Math.round(bounded('rate', DEFAULT_TRAINING_CONFIG.rate, 0.8, 1.8, false) / 0.05) * 0.05).toFixed(2))
     };
   }
@@ -4790,7 +4936,7 @@
     const [year, month, day] = dateKey.split('-').map(Number);
     const date = new Date(year, month - 1, day);
     const summary = getStatsDateSummary(dateKey, sessions);
-    const dateLabel = date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+    const dateLabel = date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
     if (!summary.sessions) return `${dateLabel} · No sessions recorded`;
     const pieces = [`${summary.sessions} ${summary.sessions === 1 ? 'session' : 'sessions'}`];
     if (summary.rounds) pieces.push(`${summary.rounds} rounds`);
@@ -6628,16 +6774,22 @@
   /* =====================================================================
      09. Navigation and discipline selection
      ===================================================================== */
-  function switchView(viewName) {
+  function switchView(viewName, options = {}) {
     if (viewName !== 'stats' && statsMonthScrollFrame !== null) {
       cancelAnimationFrame(statsMonthScrollFrame);
       statsMonthScrollFrame = null;
     }
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+    const targetView = document.getElementById(`view-${viewName}`);
+    if (!targetView) return;
+
+    document.querySelectorAll('.view').forEach(view => {
+      view.classList.remove('active', 'is-page-swipe-enter-suppressed');
+    });
+    document.querySelectorAll('.nav-pill').forEach(pill => pill.classList.remove('active'));
     document.querySelectorAll('.nav-pills').forEach(nav => { nav.dataset.active = viewName; });
-    document.getElementById(`view-${viewName}`).classList.add('active');
-    document.getElementById(`tab-${viewName}`).classList.add('active');
+    if (options.skipEnter) targetView.classList.add('is-page-swipe-enter-suppressed');
+    targetView.classList.add('active');
+    document.getElementById(`tab-${viewName}`)?.classList.add('active');
 
     // Lock the viewport only on Training; Customize remains page-scrollable.
     const isTraining = viewName === 'train';
@@ -6662,59 +6814,186 @@
     const pageOrder = ['setup', 'train', 'stats'];
     const ignoredTargets = [
       'input', 'select', 'textarea', '[contenteditable="true"]', '[role="slider"]',
-      '.nav-pills', '.stats-week-track', '[data-no-page-swipe]'
+      '.nav-pills', '.stats-week-track', '.stats-month-track', '.stats-track-surface',
+      '#combo-list', '.summary-sheet', '.modal-backdrop', '[data-no-page-swipe]'
     ].join(', ');
-    let swipeStart = null;
+    const settleDuration = 260;
+    let gesture = null;
+    let settleTimer = null;
+    let isSettling = false;
+
+    function clearPreview(record) {
+      if (!record?.preview) return;
+      const preview = record.preview;
+      preview.classList.remove('is-page-swipe-preview', 'is-page-swipe-settling');
+      preview.style.removeProperty('--swipe-view-top');
+      preview.style.removeProperty('--swipe-view-left');
+      preview.style.removeProperty('--swipe-view-width');
+      preview.style.removeProperty('--swipe-view-offset');
+      preview.style.removeProperty('transform');
+      preview.style.removeProperty('transition');
+      record.preview = null;
+      record.previewName = null;
+      record.direction = 0;
+    }
+
+    function clearActive(record) {
+      if (!record?.active) return;
+      record.active.classList.remove('is-page-swipe-current', 'is-page-swipe-settling');
+      record.active.style.removeProperty('transform');
+      record.active.style.removeProperty('transition');
+    }
+
+    function preparePreview(record, direction) {
+      const currentIndex = pageOrder.indexOf(record.viewName);
+      const nextName = pageOrder[currentIndex + (direction < 0 ? -1 : 1)];
+      if (!nextName) {
+        clearPreview(record);
+        record.direction = direction;
+        return false;
+      }
+
+      if (record.previewName === nextName && record.preview) {
+        record.direction = direction;
+        return true;
+      }
+
+      clearPreview(record);
+      const preview = document.getElementById(`view-${nextName}`);
+      if (!preview) return false;
+      if (nextName === 'stats') renderStatsScreen();
+
+      const rect = record.active.getBoundingClientRect();
+      const shellRect = shell.getBoundingClientRect();
+      const top = Math.max(0, rect.top);
+      preview.classList.add('is-page-swipe-preview');
+      preview.style.setProperty('--swipe-view-top', `${top}px`);
+      preview.style.setProperty('--swipe-view-left', `${rect.left}px`);
+      preview.style.setProperty('--swipe-view-width', `${rect.width}px`);
+      preview.style.setProperty('--swipe-view-offset', `${direction * rect.width}px`);
+      preview.style.transform = `translate3d(${direction * rect.width}px, 0, 0)`;
+      preview.style.transition = 'none';
+
+      record.preview = preview;
+      record.previewName = nextName;
+      record.direction = direction;
+      record.width = rect.width || shellRect.width;
+      return true;
+    }
+
+    function finishGesture(record, commit) {
+      if (!record || isSettling) return;
+      isSettling = true;
+      if (settleTimer !== null) clearTimeout(settleTimer);
+
+      const active = record.active;
+      const preview = record.preview;
+      const width = record.width || active.getBoundingClientRect().width || shell.clientWidth;
+      active.classList.add('is-page-swipe-settling');
+      if (preview) preview.classList.add('is-page-swipe-settling');
+
+      requestAnimationFrame(() => {
+        active.style.transform = commit
+          ? `translate3d(${-record.direction * width}px, 0, 0)`
+          : 'translate3d(0, 0, 0)';
+        if (preview) {
+          preview.style.transform = commit
+            ? 'translate3d(0, 0, 0)'
+            : `translate3d(${record.direction * width}px, 0, 0)`;
+        }
+      });
+
+      settleTimer = setTimeout(() => {
+        const nextName = commit ? record.previewName : null;
+        clearPreview(record);
+        clearActive(record);
+        isSettling = false;
+        settleTimer = null;
+        if (nextName) switchView(nextName, { skipEnter: true });
+      }, settleDuration + 35);
+    }
 
     shell.addEventListener('touchstart', event => {
-      if (event.touches.length !== 1) {
-        swipeStart = null;
+      if (isSettling || event.touches.length !== 1) {
+        gesture = null;
         return;
       }
 
       const target = event.target instanceof Element ? event.target : null;
       const activeView = document.querySelector('.view.active');
       if (!target || target.closest(ignoredTargets) || !activeView || !activeView.contains(target)) {
-        swipeStart = null;
+        gesture = null;
         return;
       }
 
       const touch = event.touches[0];
-      swipeStart = {
+      gesture = {
         x: touch.clientX,
         y: touch.clientY,
         startedAt: Date.now(),
-        viewName: activeView.id.replace(/^view-/, '')
+        viewName: activeView.id.replace(/^view-/, ''),
+        active: activeView,
+        axis: null,
+        direction: 0,
+        width: activeView.getBoundingClientRect().width,
+        preview: null,
+        previewName: null
       };
     }, { passive: true });
 
+    shell.addEventListener('touchmove', event => {
+      const record = gesture;
+      if (!record || event.touches.length !== 1 || isSettling) return;
+      const touch = event.touches[0];
+      const deltaX = touch.clientX - record.x;
+      const deltaY = touch.clientY - record.y;
+
+      if (!record.axis) {
+        if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) < 8) return;
+        if (Math.abs(deltaY) > Math.abs(deltaX) * 1.15) {
+          record.axis = 'vertical';
+          return;
+        }
+        if (Math.abs(deltaX) <= Math.abs(deltaY) * 1.15) return;
+        record.axis = 'horizontal';
+        record.active.classList.add('is-page-swipe-current');
+        record.active.style.transition = 'none';
+      }
+      if (record.axis !== 'horizontal' || !event.cancelable) return;
+
+      event.preventDefault();
+      const direction = deltaX < 0 ? 1 : -1;
+      const hasAdjacentPage = preparePreview(record, direction);
+      record.width = record.active.getBoundingClientRect().width || record.width;
+      record.active.style.transform = `translate3d(${hasAdjacentPage ? deltaX : deltaX * .22}px, 0, 0)`;
+
+      if (record.preview) {
+        record.preview.style.transform = `translate3d(${direction * record.width + deltaX}px, 0, 0)`;
+      }
+    }, { passive: false });
+
     shell.addEventListener('touchend', event => {
-      const start = swipeStart;
-      swipeStart = null;
-      if (!start || event.changedTouches.length !== 1) return;
+      const record = gesture;
+      gesture = null;
+      if (!record || record.axis !== 'horizontal' || event.changedTouches.length !== 1) return;
 
       const touch = event.changedTouches[0];
-      const deltaX = touch.clientX - start.x;
-      const deltaY = touch.clientY - start.y;
-      const elapsed = Date.now() - start.startedAt;
-      if (Math.abs(deltaX) < 64 || Math.abs(deltaX) < Math.abs(deltaY) * 1.3 || elapsed > 900) return;
+      const deltaX = touch.clientX - record.x;
+      const elapsed = Math.max(1, Date.now() - record.startedAt);
+      const distance = Math.abs(deltaX);
+      const velocity = distance / elapsed;
+      const threshold = Math.max(58, (record.width || shell.clientWidth) * .2);
+      const directionMatchesPreview = record.preview && ((deltaX < 0 && record.direction === 1) || (deltaX > 0 && record.direction === -1));
+      const commit = Boolean(directionMatchesPreview && (distance >= threshold || (distance > 34 && velocity >= .48)));
 
-      const activeView = document.querySelector('.view.active');
-      if (!activeView || activeView.id !== `view-${start.viewName}`) return;
-
-      const currentIndex = pageOrder.indexOf(start.viewName);
-      if (currentIndex < 0) return;
-      const nextView = pageOrder[currentIndex + (deltaX < 0 ? 1 : -1)];
-      if (!nextView) return;
-
-      // A swipe may begin over a button or link; cancel its synthetic click
-      // only after the gesture has clearly qualified as page navigation.
       event.preventDefault();
-      switchView(nextView);
+      finishGesture(record, commit);
     }, { passive: false });
 
     shell.addEventListener('touchcancel', () => {
-      swipeStart = null;
+      const record = gesture;
+      gesture = null;
+      if (record?.axis === 'horizontal') finishGesture(record, false);
     }, { passive: true });
   }
 
@@ -6738,7 +7017,6 @@
     const disciplineChanged = name !== previousDiscipline;
     state.discipline = name;
     state.config = { ...(state.configsByDiscipline[name] || DEFAULT_TRAINING_CONFIG) };
-    if (disciplineChanged) animateChangedSettings(previousConfig, state.config);
     state.configsByDiscipline[name] = { ...state.config };
     localStorage.setItem('sc_discipline', name);
     localStorage.setItem('sc_config_by_discipline', JSON.stringify(state.configsByDiscipline));
@@ -6748,6 +7026,7 @@
       const field = document.getElementById(`cfg-${key}`);
       if (field) field.value = state.config[key];
     });
+    if (disciplineChanged) animateChangedSettings(previousConfig, state.config);
 
     document.querySelectorAll('.routine-card').forEach(card => {
       const selected = card.id === `card-${name}`;
@@ -7367,6 +7646,9 @@
   applyTheme();
   setSessionCardExpanded(false);
   refreshStreakDisplay();
+  document.querySelectorAll('.setting-stepper input[type="number"]').forEach(field => {
+    field.addEventListener('input', () => cancelCfgNumberChange(field));
+  });
   document.getElementById('cfg-rounds').value = state.config.rounds;
   document.getElementById('cfg-work').value = state.config.work;
   document.getElementById('cfg-rest').value = state.config.rest;
