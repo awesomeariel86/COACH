@@ -23,7 +23,7 @@
   -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta id="meta-theme-color" name="theme-color" content="#FAF8F5" />
+  <meta id="meta-theme-color" name="theme-color" content="#F4F3EF" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="COACH" />
@@ -40,13 +40,13 @@
       color-scheme: light;
 
       /* Surfaces and typography — Light */
-      --bg: #FAF8F5;
+      --bg: #F4F3EF;
       --surface: #FFFFFF;
-      --surface-soft: #F3EFEA;
-      --ink: #1E2025;
-      --ink-muted: #767A85;
-      --border: #EAE5DF;
-      --font-ui: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", sans-serif;
+      --surface-soft: #ECEAE4;
+      --ink: #191F28;
+      --ink-muted: #737D8A;
+      --border: #E3E0D9;
+      --font-ui: "SF Pro Display", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
       --type-display: clamp(2.15rem, 10vw, 2.8rem);
       --type-section: 1.35rem;
       --type-heading: 1rem;
@@ -77,10 +77,10 @@
       --cobalt-soft: rgba(10, 89, 220, .16);
 
       /* Shape and elevation */
-      --radius-xl: 24px;
-      --radius-lg: 18px;
+      --radius-xl: 26px;
+      --radius-lg: 20px;
       --radius-pill: 999px;
-      --shadow-card: 0 8px 24px rgba(30, 32, 37, .05);
+      --shadow-card: 0 14px 34px rgba(25, 31, 40, .065);
       --shadow-paused: 0 10px 24px rgba(30, 32, 37, .2);
       --focus-ring: color-mix(in srgb, var(--brand-accent) 58%, transparent);
 
@@ -207,12 +207,12 @@
 
     [data-theme="dark"] {
       color-scheme: dark;
-      --bg: #0F1115;
-      --surface: #181B22;
-      --surface-soft: #222630;
-      --ink: #F3F4F6;
-      --ink-muted: #9CA3AF;
-      --border: rgba(255, 255, 255, 0.08);
+      --bg: #0B1016;
+      --surface: #151C25;
+      --surface-soft: #202934;
+      --ink: #F3F6F9;
+      --ink-muted: #9BA8B7;
+      --border: rgba(255, 255, 255, 0.09);
 
       /* Dark mode: cyan is the brand/work accent; berry is recovery. */
       --brand-accent: #008597;
@@ -232,7 +232,7 @@
       --sky-soft: rgba(125, 174, 215, 0.16);
       --amber: #F5A623;
       --amber-soft: rgba(245, 166, 35, 0.18);
-      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.34);
+      --shadow-card: 0 16px 38px rgba(0, 0, 0, 0.36);
       --shadow-paused: 0 10px 24px rgba(0, 0, 0, 0.46);
       --focus-ring: color-mix(in srgb, var(--brand-accent) 72%, white);
     }
@@ -1422,13 +1422,15 @@
     }
     .weekly-day {
       appearance: none;
+      position: relative;
       display: flex;
       width: 100%;
       min-width: 0;
+      min-height: 106px;
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      padding: 8px 1px 7px;
+      padding: 23px 1px 7px;
       border: 1px solid transparent;
       border-radius: 14px;
       background: transparent;
@@ -2468,18 +2470,15 @@
 
     @keyframes mobile-callout-pop {
       0% {
-        background-color: var(--surface);
         box-shadow: 0 0 0 0 color-mix(in srgb, var(--session-phase) 0%, transparent);
         transform: scale(.99);
       }
       42% {
-        background-color: var(--session-phase-soft);
         box-shadow: 0 0 0 2px color-mix(in srgb, var(--session-phase) 18%, transparent),
                     0 8px 22px color-mix(in srgb, var(--session-phase) 16%, transparent);
         transform: scale(1.006);
       }
       100% {
-        background-color: var(--session-phase-soft);
         box-shadow: 0 0 0 0 color-mix(in srgb, var(--session-phase) 0%, transparent);
         transform: scale(1);
       }
@@ -3411,11 +3410,827 @@
         animation: none !important;
       }
     }
+  
+
+    /* =====================================================================
+       12. COACH Studio — product design refresh
+       One cohesive visual system for the training, setup and statistics views.
+       ===================================================================== */
+
+    /* Brand identity and view hierarchy */
+    .app-shell {
+      max-width: 520px;
+      padding-top: calc(16px + env(safe-area-inset-top));
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+    .app-brandbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+      margin: 0 2px 13px;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 13px;
+      background: linear-gradient(145deg, #263240, #111821);
+      box-shadow: 0 6px 16px rgba(12,18,26,.16), inset 0 1px 0 rgba(255,255,255,.12);
+    }
+    .brand-mark svg { display: block; width: 27px; height: 27px; }
+    .brand-wordmark { display: grid; gap: 1px; line-height: 1; }
+    .brand-wordmark strong {
+      color: var(--ink);
+      font-size: .98rem;
+      font-weight: 950;
+      letter-spacing: .15em;
+      line-height: 1;
+    }
+    .brand-wordmark > span {
+      color: var(--ink-muted);
+      font-size: .52rem;
+      font-weight: 850;
+      letter-spacing: .19em;
+      line-height: 1.2;
+    }
+    .brand-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+      min-height: 28px;
+      padding: 0 9px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--surface) 82%, transparent);
+      color: var(--ink-muted);
+      font-size: .52rem;
+      font-weight: 850;
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+    .brand-meta i {
+      width: 6px;
+      height: 6px;
+      flex: 0 0 6px;
+      border-radius: 50%;
+      background: var(--phase-recovery);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--phase-recovery) 14%, transparent);
+    }
+    .main-nav { margin-bottom: 16px; }
+    .main-nav .nav-pills {
+      padding: 4px;
+      gap: 3px;
+      border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
+      background: color-mix(in srgb, var(--surface-soft) 88%, var(--bg));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.35);
+    }
+    .main-nav .nav-pill {
+      min-height: 42px;
+      padding: 8px 10px;
+      color: var(--ink-muted);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: -.01em;
+    }
+    .main-nav .nav-pill.active { color: var(--ink); }
+    .nav-pills::before {
+      background: var(--surface);
+      box-shadow: 0 3px 10px rgba(24,31,40,.09), inset 0 1px 0 rgba(255,255,255,.65);
+    }
+    .view-intro {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+      margin: 2px 2px 16px;
+    }
+    .view-intro-copy { display: grid; min-width: 0; gap: 4px; }
+    .view-intro-kicker {
+      color: var(--brand-accent);
+      font-size: .57rem;
+      font-weight: 950;
+      letter-spacing: .15em;
+      line-height: 1.2;
+      text-transform: uppercase;
+    }
+    .view-intro h1 {
+      color: var(--ink);
+      font-size: clamp(1.52rem, 6.3vw, 1.9rem);
+      font-weight: 900;
+      letter-spacing: -.055em;
+      line-height: 1.04;
+    }
+    .view-intro p {
+      color: var(--ink-muted);
+      font-size: .75rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .view-intro-index {
+      flex: 0 0 auto;
+      color: color-mix(in srgb, var(--ink-muted) 24%, transparent);
+      font-size: 2.3rem;
+      font-weight: 950;
+      letter-spacing: -.09em;
+      line-height: .8;
+    }
+    #view-train .view-intro { margin-bottom: 12px; }
+    #view-train.session-mode .view-intro {
+      height: 0;
+      max-height: 0;
+      margin: 0;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: height var(--session-motion), margin var(--session-motion), opacity 180ms ease, transform 240ms ease;
+    }
+
+    /* Training cockpit — dark instrument panel with phase-aware light. */
+    #view-train .session-card {
+      --session-panel: #17212C;
+      --session-panel-raised: #202B37;
+      --session-ink: #F5F7FA;
+      --session-muted: #A7B2BF;
+      position: relative;
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 29px;
+      background:
+        radial-gradient(ellipse at 50% 44%, color-mix(in srgb, var(--session-phase) 17%, transparent), transparent 48%),
+        linear-gradient(146deg, #263342 0%, #17212C 49%, #111820 100%);
+      color: var(--session-ink);
+      box-shadow:
+        0 22px 46px rgba(18,26,36,.20),
+        inset 0 1px 0 rgba(255,255,255,.08);
+      overflow: hidden;
+    }
+    [data-theme="dark"] #view-train .session-card {
+      --session-panel: #171F29;
+      --session-panel-raised: #222D39;
+      background:
+        radial-gradient(ellipse at 50% 44%, color-mix(in srgb, var(--session-phase) 18%, transparent), transparent 48%),
+        linear-gradient(146deg, #202B37 0%, #131B24 52%, #0E141B 100%);
+      box-shadow: 0 22px 54px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.07);
+    }
+    #view-train .session-card.edge-shimmer-surface::before {
+      border-color: rgba(255,255,255,.28);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.11);
+      opacity: .28;
+    }
+    #view-train .session-card.is-expanded.edge-shimmer-surface::before { opacity: .66; }
+    #view-train .session-card-topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      color: #A7B2BF;
+      font-size: .55rem;
+      font-weight: 900;
+      letter-spacing: .15em;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+    #view-train .session-card-topline-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: rgba(245,247,250,.55);
+      font-size: .5rem;
+      letter-spacing: .1em;
+    }
+    #view-train .session-card-topline-mark i {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--session-phase);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--session-phase) 20%, transparent);
+    }
+    #view-train .phase-chip {
+      margin-bottom: 0;
+      padding: 6px 13px;
+      border: 1px solid color-mix(in srgb, var(--session-phase) 40%, transparent);
+      background: color-mix(in srgb, var(--session-phase) 16%, transparent);
+      color: var(--session-phase);
+      font-size: .64rem;
+      letter-spacing: .11em;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    #view-train .phase-chip.edge-shimmer-surface::before { opacity: .44; }
+    #view-train .timer-center-slot {
+      position: relative;
+      isolation: isolate;
+    }
+    #view-train .timer-center-slot::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: min(78%, 290px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, color-mix(in srgb, var(--session-phase) 18%, transparent), transparent 68%);
+      filter: blur(7px);
+      pointer-events: none;
+    }
+    #view-train .ring-bg {
+      stroke: rgba(255,255,255,.13);
+      stroke-width: 7;
+    }
+    #view-train .ring-progress {
+      stroke: var(--session-phase);
+      stroke-width: 8;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 5px color-mix(in srgb, var(--session-phase) 62%, transparent));
+    }
+    #view-train .ring-progress.rest { stroke: var(--phase-recovery); }
+    #view-train .timer-text {
+      color: var(--session-ink);
+      font-size: clamp(2.45rem, 11vw, 3.3rem);
+      font-weight: 850;
+      letter-spacing: -.065em;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 4px 26px rgba(0,0,0,.22);
+    }
+    #view-train .round-sub {
+      color: var(--session-muted);
+      font-size: .74rem;
+      font-weight: 750;
+      letter-spacing: .015em;
+    }
+    #view-train .timer-adjustments { gap: 12px; }
+    #view-train .timer-adjust-btn {
+      width: 58px;
+      height: 44px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 15px;
+      background: rgba(255,255,255,.075);
+      color: var(--session-ink);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.07);
+      backdrop-filter: blur(8px);
+    }
+    #view-train .timer-adjust-btn span { color: var(--session-muted); font-size: .62rem; }
+    #view-train .timer-adjust-btn.edge-shimmer-surface::before { opacity: .2; }
+    #view-train .session-card .callout-area {
+      min-height: 78px;
+      padding: 15px 16px;
+      border: 1px solid color-mix(in srgb, var(--session-phase) 28%, rgba(255,255,255,.1));
+      border-radius: 19px;
+      background: color-mix(in srgb, var(--session-panel-raised) 93%, var(--session-phase) 7%);
+      color: var(--session-ink);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.055), 0 10px 22px rgba(0,0,0,.10);
+      backdrop-filter: blur(10px);
+    }
+    #view-train .callout-area.edge-shimmer-surface::before { opacity: .28; }
+    #view-train .session-card .callout-area .combo-text {
+      color: var(--session-ink);
+      font-size: clamp(1.12rem, 5vw, 1.42rem);
+      font-weight: 800;
+      letter-spacing: -.025em;
+      line-height: 1.18;
+    }
+    #view-train .gap-timer { color: var(--session-phase); }
+    #view-train .session-card.is-expanded {
+      border-color: color-mix(in srgb, var(--session-phase) 50%, rgba(255,255,255,.12));
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--session-phase) 22%, transparent),
+        0 20px 50px color-mix(in srgb, var(--session-phase) 16%, rgba(0,0,0,.24)),
+        inset 0 1px 0 rgba(255,255,255,.08);
+    }
+
+    /* Discipline selection and the primary training actions. */
+    #view-train .section-title { font-size: 1.12rem; font-weight: 900; letter-spacing: -.04em; }
+    #view-train .section-heading-subtitle { font-size: .69rem; font-weight: 650; }
+    #view-train .routine-card {
+      position: relative;
+      min-height: 112px;
+      padding: 12px 12px 13px;
+      border: 1px solid var(--border);
+      border-radius: 21px;
+      background: var(--surface);
+      box-shadow: 0 5px 16px rgba(24,31,40,.035);
+    }
+    #view-train .routine-card#card-kickboxing { --routine-color: var(--sky); --routine-soft: var(--sky-soft); }
+    #view-train .routine-card#card-boxing { --routine-color: var(--sage); --routine-soft: var(--sage-soft); }
+    #view-train .routine-card#card-muaythai { --routine-color: var(--amber); --routine-soft: var(--amber-soft); }
+    #view-train .routine-icon {
+      width: 39px;
+      height: 39px;
+      border-radius: 13px;
+      margin-bottom: 9px;
+      background: var(--routine-soft);
+      color: var(--routine-color);
+      font-size: 1.18rem;
+    }
+    #view-train .routine-card h3 { color: var(--ink); font-size: .83rem; font-weight: 850; letter-spacing: -.02em; }
+    #view-train .routine-card p { color: var(--ink-muted); font-size: .62rem; font-weight: 650; }
+    #view-train .routine-card.selected {
+      border-color: color-mix(in srgb, var(--routine-color) 66%, var(--border));
+      background: color-mix(in srgb, var(--routine-soft) 72%, var(--surface));
+      box-shadow:
+        0 0 0 2px color-mix(in srgb, var(--routine-color) 13%, transparent),
+        0 8px 22px color-mix(in srgb, var(--routine-color) 13%, transparent);
+    }
+    #view-train .routine-card.selected .routine-icon {
+      background: color-mix(in srgb, var(--routine-color) 16%, var(--surface));
+      color: var(--routine-color);
+    }
+    #view-train .homepage-streak-toggle {
+      min-height: 29px;
+      padding: 5px 10px;
+      background: var(--cobalt-soft);
+      border-color: color-mix(in srgb, var(--cobalt) 26%, var(--border));
+      color: var(--cobalt);
+      font-size: .68rem;
+    }
+    #view-train .action-bar { gap: 11px; }
+    #view-train .btn-circle {
+      width: 49px;
+      height: 49px;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 6px 16px rgba(24,31,40,.05);
+    }
+    #view-train #btn-main {
+      min-height: 49px;
+      border: 1px solid transparent;
+      border-radius: 17px;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--brand-accent) 90%, white), var(--brand-accent));
+      color: #FFFFFF;
+      font-size: .91rem;
+      font-weight: 900;
+      letter-spacing: -.015em;
+      box-shadow: 0 9px 22px color-mix(in srgb, var(--brand-accent) 27%, transparent), inset 0 1px 0 rgba(255,255,255,.25);
+    }
+    #view-train #btn-main.in-session.phase-rest {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--phase-recovery) 86%, white), var(--phase-recovery));
+      box-shadow: 0 9px 22px color-mix(in srgb, var(--phase-recovery) 24%, transparent), inset 0 1px 0 rgba(255,255,255,.22);
+    }
+    #view-train #btn-main.paused {
+      background: var(--surface-soft);
+      border-color: var(--border);
+      color: var(--ink);
+      box-shadow: none;
+    }
+
+    /* Customize — structured settings, quick preset tiles and combination library. */
+    #view-setup .settings-card {
+      padding: 19px;
+      border-radius: 24px;
+      border-color: color-mix(in srgb, var(--border) 88%, var(--brand-accent));
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+    }
+    #view-setup .settings-card h2,
+    #view-setup .settings-card-heading-row h2 {
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: -.035em;
+    }
+    #view-setup .section-subtitle {
+      max-width: 34ch;
+      margin-top: 2px;
+      color: var(--ink-muted);
+      font-size: .72rem;
+      line-height: 1.35;
+    }
+    #view-setup .preset-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+      margin: 13px 0 4px;
+    }
+    #view-setup .preset-btn {
+      display: flex;
+      min-width: 0;
+      min-height: 112px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 5px 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 19px;
+      background: var(--surface-soft);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.5);
+      text-align: center;
+    }
+    #view-setup .preset-btn[data-preset-id="conditioning"] { --preset-color: var(--amber); --preset-soft: var(--amber-soft); }
+    #view-setup .preset-btn[data-preset-id="standard"] { --preset-color: var(--cobalt); --preset-soft: var(--cobalt-soft); }
+    #view-setup .preset-btn[data-preset-id="endurance"] { --preset-color: var(--sage); --preset-soft: var(--sage-soft); }
+    #view-setup .preset-btn-emoji {
+      display: grid;
+      width: 35px;
+      height: 35px;
+      flex: 0 0 35px;
+      place-items: center;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--preset-soft) 88%, var(--surface));
+      color: var(--preset-color);
+      font-size: 1.1rem;
+    }
+    #view-setup .preset-btn-meta {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+      min-width: 0;
+    }
+    #view-setup .preset-btn-rounds {
+      display: inline-flex;
+      max-width: 100%;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 7px;
+      border: 1px solid color-mix(in srgb, var(--cobalt) 22%, var(--border));
+      border-radius: 999px;
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+      font-size: .54rem;
+      font-weight: 950;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    #view-setup .preset-btn-durations {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(4px, 1.5vw, 8px);
+      width: 100%;
+      min-width: 0;
+      color: var(--ink-muted);
+      font-size: clamp(.48rem, 2vw, .57rem);
+      font-weight: 850;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    #view-setup .preset-btn-duration {
+      display: inline-flex;
+      min-width: 0;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+    #view-setup .preset-btn-duration i {
+      width: 5px;
+      height: 5px;
+      flex: 0 0 5px;
+      border-radius: 50%;
+    }
+    #view-setup .preset-btn-duration.is-work i { background: var(--phase-work); }
+    #view-setup .preset-btn-duration.is-rest i { background: var(--phase-recovery); }
+    #view-setup .preset-btn.edge-shimmer-surface::before { opacity: .18; }
+    #view-setup .preset-btn:focus-visible { outline-color: var(--preset-color); }
+    #view-setup .preset-status { min-height: 1.45em; margin-top: 5px; font-size: .67rem; }
+    #view-setup .setting-row {
+      padding: 13px 0;
+      border-color: color-mix(in srgb, var(--border) 72%, transparent);
+    }
+    #view-setup .setting-label { font-size: .82rem; font-weight: 800; letter-spacing: -.015em; }
+    #view-setup .setting-desc { font-size: .66rem; font-weight: 600; }
+    #view-setup .setting-stepper {
+      min-height: 47px;
+      border-radius: 15px;
+      padding: 4px;
+    }
+    #view-setup .stepper-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      font-size: 1rem;
+      box-shadow: 0 2px 5px rgba(24,31,40,.06), inset 0 1px 0 rgba(255,255,255,.5);
+    }
+    #view-setup .setting-stepper input[type="number"] {
+      min-width: 32px;
+      font-size: .92rem;
+      font-weight: 900;
+    }
+    #view-setup .combo-discipline-select {
+      min-height: 38px;
+      border-radius: 13px;
+      border-color: var(--border);
+      background-color: var(--surface-soft);
+      font-weight: 800;
+    }
+    #view-setup .combo-input-group { gap: 8px; margin: 14px 0 11px; }
+    #view-setup #new-combo-input {
+      min-height: 48px;
+      padding: 0 14px;
+      border-radius: 15px;
+      background: var(--surface-soft);
+      border-color: var(--border);
+    }
+    #view-setup .combo-input-group button { min-width: 64px; border-radius: 15px; font-weight: 900; }
+    #view-setup #combo-list { gap: 7px; max-height: 300px; }
+    #view-setup .combo-pill-item {
+      min-height: 48px;
+      padding: 9px 10px 9px 13px;
+      border-radius: 15px;
+      background: color-mix(in srgb, var(--surface-soft) 56%, var(--surface));
+    }
+
+    /* Statistics — clearer section hierarchy and semantic metric surfaces. */
+    #view-stats { gap: 17px; }
+    #view-stats .stats-section-heading {
+      display: block;
+      min-width: 0;
+      margin: 2px 2px -3px;
+    }
+    #view-stats .stats-section-heading > span {
+      display: block;
+      color: var(--brand-accent);
+      font-size: .56rem;
+      font-weight: 950;
+      letter-spacing: .16em;
+      line-height: 1.2;
+    }
+    #view-stats .stats-section-heading h2 {
+      margin-top: 4px;
+      color: var(--ink);
+      font-size: 1.12rem;
+      font-weight: 900;
+      letter-spacing: -.045em;
+      line-height: 1.1;
+    }
+    #view-stats .stats-activity-card {
+      padding: 15px;
+      gap: 13px;
+      border: 1px solid var(--border);
+      border-radius: 25px;
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+    }
+    #view-stats .stats-track-surface {
+      padding: 9px;
+      border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+      border-radius: 18px;
+      background: var(--surface-soft);
+    }
+    #view-stats .stats-view-toggle {
+      min-height: 37px;
+      border-radius: 13px;
+      padding: 0 13px;
+      font-size: .69rem;
+    }
+    #view-stats .stats-streak-pill { min-height: 31px; }
+    #view-stats .stats-week-day-detail {
+      font-size: .68rem;
+      line-height: 1.4;
+    }
+    .weekly-day-date {
+      position: absolute;
+      top: 5px;
+      left: 1px;
+      right: 1px;
+      z-index: 1;
+      overflow: hidden;
+      color: var(--brand-accent);
+      font-size: clamp(.43rem, 1.65vw, .52rem);
+      font-weight: 900;
+      letter-spacing: -.025em;
+      line-height: 1;
+      text-align: center;
+      text-overflow: clip;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .summary-sheet .weekly-day.is-selected {
+      background: color-mix(in srgb, var(--brand-accent-soft) 78%, var(--surface-soft));
+      border-color: color-mix(in srgb, var(--brand-accent) 42%, var(--border));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.55);
+    }
+    #view-stats .weekly-day.is-selected {
+      background: color-mix(in srgb, var(--brand-accent-soft) 82%, var(--surface));
+      border-color: color-mix(in srgb, var(--brand-accent) 40%, var(--border));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.45);
+    }
+    #view-stats .weekly-day-label { font-size: .58rem; }
+    #view-stats .weekly-day-bar { height: 39px; width: 13px; }
+    #view-stats .weekly-day-count { font-size: .53rem; }
+    #view-stats .stats-insight-card {
+      min-height: 90px;
+      padding: 12px 10px;
+      border-radius: 19px;
+      border-color: var(--border);
+      background: var(--surface);
+    }
+    #view-stats .stats-insight-card.is-color-ready {
+      border-color: color-mix(in srgb, var(--stats-insight-color) 36%, var(--border));
+      background: color-mix(in srgb, var(--stats-insight-soft) 78%, var(--surface));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.44), 0 7px 16px color-mix(in srgb, var(--stats-insight-color) 7%, transparent);
+    }
+    #view-stats .stats-metric-grid { gap: 10px; }
+    #view-stats .stats-metric-card {
+      position: relative;
+      min-height: 108px;
+      padding: 17px 15px 14px;
+      overflow: hidden;
+      border: 1px solid color-mix(in srgb, var(--stats-metric-color) 21%, var(--border));
+      border-radius: 21px;
+      background: color-mix(in srgb, var(--stats-metric-soft) 57%, var(--surface));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.44);
+    }
+    #view-stats .stats-metric-card:nth-child(1) { --stats-metric-color: var(--cobalt); --stats-metric-soft: var(--cobalt-soft); }
+    #view-stats .stats-metric-card:nth-child(2) { --stats-metric-color: var(--amber); --stats-metric-soft: var(--amber-soft); }
+    #view-stats .stats-metric-card:nth-child(3) { --stats-metric-color: var(--sky); --stats-metric-soft: var(--sky-soft); }
+    #view-stats .stats-metric-card:nth-child(4) { --stats-metric-color: var(--sage); --stats-metric-soft: var(--sage-soft); }
+    #view-stats .stats-metric-card .summary-stat-value { color: var(--stats-metric-color); font-size: 1.55rem; }
+    #view-stats .stats-metric-card .summary-stat-label {
+      margin-top: 6px;
+      color: var(--ink-muted);
+      font-size: .61rem;
+      font-weight: 850;
+      letter-spacing: .04em;
+    }
+    #view-stats .stats-metric-glyph {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: grid;
+      width: 29px;
+      height: 29px;
+      place-items: center;
+      border: 1px solid color-mix(in srgb, var(--stats-metric-color) 21%, transparent);
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--stats-metric-soft) 92%, var(--surface));
+      color: var(--stats-metric-color);
+    }
+    #view-stats .stats-metric-glyph svg {
+      display: block;
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    #view-stats .stats-discipline-card {
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+    }
+    #view-stats .stats-discipline-tabs { gap: 8px; }
+    #view-stats .stats-discipline-tab {
+      min-height: 90px;
+      border-radius: 18px;
+      background: var(--surface-soft);
+    }
+    #view-stats .stats-discipline-tab.is-selected {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.48), 0 8px 18px color-mix(in srgb, var(--tab-color) 10%, transparent);
+    }
+    #view-stats .stats-discipline-metric-grid { gap: 9px; }
+    #view-stats .stats-discipline-stat { border-radius: 16px; }
+    #view-stats .stats-data-management {
+      border-radius: 23px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Shared cards, summary sheet and responsive refinements. */
+    .settings-card {
+      border-radius: 24px;
+      box-shadow: var(--shadow-card);
+    }
+    .summary-sheet {
+      border-radius: 30px;
+      border-color: var(--border);
+      background:
+        radial-gradient(ellipse at 50% -16%, color-mix(in srgb, var(--brand-accent-soft) 75%, transparent), transparent 60%),
+        var(--surface);
+    }
+    .summary-stat-card { border-radius: 18px; }
+    .summary-routine-icon { border-radius: 18px; }
+    .summary-actions .summary-done-button { border-radius: 16px; }
+    .summary-stats-button { border-radius: 16px; }
+    .settings-section-note {
+      color: var(--ink-muted);
+      font-size: .73rem;
+      line-height: 1.48;
+    }
+
+    @media (max-width: 600px) {
+      .app-shell {
+        max-width: 100%;
+        padding-left: calc(clamp(13px, 4vw, 18px) + env(safe-area-inset-left));
+        padding-right: calc(clamp(13px, 4vw, 18px) + env(safe-area-inset-right));
+        padding-top: calc(12px + env(safe-area-inset-top));
+      }
+      .app-brandbar { margin-bottom: 11px; }
+      .brand-mark { width: 36px; height: 36px; flex-basis: 36px; border-radius: 12px; }
+      .brand-meta { min-height: 26px; font-size: .48rem; padding: 0 7px; }
+      .main-nav { margin-bottom: 13px; }
+      .view-intro { margin-bottom: 13px; }
+      .view-intro h1 { font-size: clamp(1.43rem, 6vw, 1.72rem); }
+      #view-train .session-card.is-collapsed { min-height: 0; }
+      #view-train .session-card-topline { font-size: .51rem; }
+      #view-train .session-card.is-expanded .ring-wrap { width: min(66vw, 34dvh, 380px); }
+      #view-train .routine-card { min-height: 100px; padding: 10px 9px 11px; }
+      #view-train .routine-icon { width: 35px; height: 35px; flex-basis: 35px; }
+      #view-train .routine-card h3 { font-size: clamp(.68rem, 3vw, .82rem); }
+      #view-train .routine-card p { font-size: clamp(.54rem, 2.35vw, .63rem); }
+      #view-train .action-bar { gap: 9px; }
+      #view-train .btn-circle { width: 46px; height: 46px; }
+      #view-train #btn-main { min-height: 46px; }
+      #view-setup .settings-card { padding: 16px; }
+      #view-setup .preset-grid { gap: 7px; }
+      #view-setup .preset-btn { min-height: 103px; padding: 8px 3px; }
+      #view-setup .preset-btn-emoji { width: 31px; height: 31px; flex-basis: 31px; font-size: 1rem; }
+      #view-setup .preset-btn-durations { gap: 4px; font-size: clamp(.45rem, 1.9vw, .53rem); }
+      #view-setup .preset-btn-duration { gap: 2px; }
+      #view-setup .preset-btn-duration i { width: 4px; height: 4px; flex-basis: 4px; }
+      #view-stats { gap: 14px; }
+      #view-stats .stats-activity-card { padding: 12px; }
+      #view-stats .stats-insight-grid { gap: 6px; }
+      #view-stats .stats-insight-card { min-height: 82px; padding: 10px 7px; }
+      #view-stats .stats-metric-grid { gap: 8px; }
+      #view-stats .stats-metric-card { min-height: 100px; padding: 15px 12px 12px; }
+      #view-stats .stats-metric-glyph { top: 10px; right: 10px; width: 26px; height: 26px; }
+      #view-stats .stats-metric-card .summary-stat-value { font-size: 1.42rem; }
+    }
+    @media (max-width: 360px) {
+      #view-train .section-title { font-size: 1rem; }
+      #view-train .session-card.is-collapsed { gap: 6px; }
+      #view-train .session-card.is-collapsed .ring-wrap { width: min(42vw, 132px); }
+      #view-train .session-card.is-collapsed .timer-text { font-size: 1.9rem; }
+      #view-train .session-card.is-collapsed .callout-area { min-height: 62px; padding: 9px 10px; }
+      .brand-wordmark strong { font-size: .9rem; }
+      .brand-meta { font-size: .44rem; }
+      .main-nav .nav-pill { padding-inline: 6px; font-size: .72rem; }
+      #view-train .routine-grid { gap: 6px; }
+      #view-train .routine-card { padding-inline: 7px; }
+      #view-setup .preset-grid { gap: 5px; }
+      #view-setup .preset-btn { min-height: 98px; }
+      #view-setup .preset-btn-rounds { font-size: .5rem; padding-inline: 5px; }
+      #view-setup .preset-btn-durations { font-size: .48rem; gap: 3px; }
+      .weekly-day-date { font-size: .34rem; letter-spacing: -.035em; }
+      .stats-heatmap-key {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        justify-content: start;
+        justify-items: start;
+        gap: 5px;
+      }
+      .stats-discipline-legend {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 5px 9px;
+        padding: 2px 2px 2px;
+      }
+      .stats-discipline-legend span { gap: 3px; font-size: .5rem; }
+      .stats-discipline-legend i { width: 6px; height: 6px; }
+      .stats-heatmap-legend { gap: 3px; font-size: .56rem; }
+      #view-stats .stats-insight-label { font-size: .54rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .app-brandbar *, .view-intro *, #view-train .session-card-topline {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
+
   </style>
 </head>
 <body class="routine-view-active">
 
 <div class="app-shell">
+  <header class="app-brandbar" aria-label="COACH Strike Caller">
+    <div class="brand-lockup">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" focusable="false">
+          <circle cx="20" cy="20" r="14.2" fill="none" stroke="rgba(255,255,255,.24)" stroke-width="1.5"/>
+          <path d="M27.3 13.6a10 10 0 1 0 0 12.8" fill="none" stroke="#FF7A68" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M14.4 20h11.2M20 14.4v11.2" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand-wordmark">
+        <strong>COACH</strong>
+        <span>STRIKE CALLER</span>
+      </span>
+    </div>
+    <div class="brand-meta" aria-label="Training data is stored on this device">
+      <i aria-hidden="true"></i>
+      <span>LOCAL BY DESIGN</span>
+    </div>
+  </header>
   <nav class="main-nav" aria-label="Main navigation">
     <div class="nav-pills" data-active="train">
       <button class="nav-pill" id="tab-setup" onclick="switchView('setup')">Customize</button>
@@ -3426,11 +4241,20 @@
 
   <!-- ROUTINE VIEW -->
   <section id="view-train" class="view active">
+    <div class="view-intro view-intro--training">
+      <div class="view-intro-copy">
+        <span class="view-intro-kicker">01 / TRAINING</span>
+        <h1>Own the round.</h1>
+        <p>Focus. Execute. Repeat.</p>
+      </div>
+      <span class="view-intro-index" aria-hidden="true">01</span>
+    </div>
 
     <!-- SESSION CARD VIEW -->
     <div class="session-card is-collapsed edge-shimmer-surface" id="session-card" role="button" tabindex="0"
       aria-label="Expand or collapse session card" aria-expanded="false"
       onclick="toggleSessionCard(event)" onkeydown="handleSessionCardKeydown(event)">
+      <div class="session-card-topline"><span>ROUND CONTROL</span><span class="session-card-topline-mark"><i aria-hidden="true"></i> TIMER READY</span></div>
       <span id="phase-chip" class="phase-chip edge-shimmer-surface">Ready to Start</span>
 
       <div class="timer-center-slot">
@@ -3461,7 +4285,7 @@
     <!-- Training overview: heading, discipline selector and active session. -->
     <div class="top-meta-row">
       <div class="section-heading-copy">
-        <h2 class="section-title">Select a discipline</h2>
+        <h2 class="section-title">Choose your discipline</h2>
         <p class="section-heading-subtitle">Or start with all combinations</p>
       </div>
       <div class="top-streak-group" aria-label="Training statistic">
@@ -3511,11 +4335,19 @@
 
   <!-- CUSTOMIZE VIEW -->
   <section id="view-setup" class="view">
+    <div class="view-intro view-intro--setup">
+      <div class="view-intro-copy">
+        <span class="view-intro-kicker">02 / SESSION DESIGN</span>
+        <h1>Build your session.</h1>
+        <p>Set the pace, recovery and combinations.</p>
+      </div>
+      <span class="view-intro-index" aria-hidden="true">02</span>
+    </div>
 
     <!-- Customize: per-discipline workout settings. -->
     <div class="settings-card edge-shimmer-surface">
       <h2 class="section-title settings-card-title">Settings</h2>
-      <p class="section-subtitle section-subtitle--spaced">Press and hold to save a preset to the current settings.</p>
+      <p class="section-subtitle section-subtitle--spaced">Hold to save a preset to the current settings.</p>
       <div class="preset-grid" id="preset-grid" aria-label="Training presets">
         <!-- Preset buttons are rendered from saved preset settings. -->
       </div>
@@ -3601,6 +4433,15 @@
 
   <!-- STATISTICS VIEW: live aggregates derived from the saved session history. -->
   <section id="view-stats" class="view" aria-label="Training statistics">
+    <div class="view-intro view-intro--stats">
+      <div class="view-intro-copy">
+        <span class="view-intro-kicker">03 / PERFORMANCE LOG</span>
+        <h1>Your work, measured.</h1>
+        <p>Consistency, time and discipline.</p>
+      </div>
+      <span class="view-intro-index" aria-hidden="true">03</span>
+    </div>
+
     <section class="weekly-activity stats-activity-card" aria-label="Activity history">
       <header class="weekly-activity-header stats-activity-header">
         <div class="stats-activity-controls">
@@ -3680,31 +4521,33 @@
     </section>
 
     <section class="stats-section" aria-label="Training overview">
+      <div class="stats-section-heading"><div><span>THE NUMBERS</span><h2>Training overview</h2></div></div>
       <div class="stats-metric-grid" id="stats-metric-grid">
         <button type="button" class="summary-stat-card stats-metric-card is-interactive" id="stats-sessions-card"
           aria-pressed="false" aria-label="Show this month's sessions" onclick="toggleStatsMetric('sessions')">
-          <span class="summary-stat-value" id="stats-sessions-value">0</span>
+          <span class="stats-metric-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="15" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16M8 14h3M8 17h6"/></svg></span><span class="summary-stat-value" id="stats-sessions-value">0</span>
           <span class="summary-stat-label" id="stats-sessions-label">Total sessions</span>
         </button>
         <button type="button" class="summary-stat-card stats-metric-card is-interactive" id="stats-training-time-card"
           aria-pressed="false" aria-label="Show this month's training time" onclick="toggleStatsMetric('trainingTime')">
-          <span class="summary-stat-value" id="stats-training-time-value">0m</span>
+          <span class="stats-metric-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.8 1.8M9 2.8h6M12 2.8v2"/></svg></span><span class="summary-stat-value" id="stats-training-time-value">0m</span>
           <span class="summary-stat-label" id="stats-training-time-label">Training time</span>
         </button>
         <button type="button" class="summary-stat-card stats-metric-card is-interactive" id="stats-rounds-card"
           aria-pressed="false" aria-label="Show this month's rounds" onclick="toggleStatsMetric('rounds')">
-          <span class="summary-stat-value" id="stats-rounds-value">0</span>
+          <span class="stats-metric-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M22 12h-3M12 22v-3M2 12h3"/></svg></span><span class="summary-stat-value" id="stats-rounds-value">0</span>
           <span class="summary-stat-label" id="stats-rounds-label">Total rounds</span>
         </button>
         <button type="button" class="summary-stat-card stats-metric-card is-interactive" id="stats-work-time-card"
           aria-pressed="false" aria-label="Show this month's active work time" onclick="toggleStatsMetric('workTime')">
-          <span class="summary-stat-value" id="stats-work-time-value">0m</span>
+          <span class="stats-metric-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.5 2.8 5.7 13h5.2l-.5 8.2L18.4 11h-5.2l.3-8.2Z"/></svg></span><span class="summary-stat-value" id="stats-work-time-value">0m</span>
           <span class="summary-stat-label" id="stats-work-time-label">Work time</span>
         </button>
       </div>
     </section>
 
     <section class="stats-section" aria-label="Discipline breakdown">
+      <div class="stats-section-heading"><span>WHERE YOU TRAIN</span></div>
       <div class="stats-discipline-list" id="stats-discipline-list"></div>
     </section>
 
@@ -5123,17 +5966,21 @@
     });
   }
 
-  function formatStatsActivityDetail(dateKey, sessions = getStatsSessions()) {
-    const [year, month, day] = dateKey.split('-').map(Number);
-    const date = new Date(year, month - 1, day);
+  function formatStatsActivitySummary(dateKey, sessions = getStatsSessions()) {
     const summary = getStatsDateSummary(dateKey, sessions);
-    const dateLabel = date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-    if (!summary.sessions) return `${dateLabel} · No sessions recorded`;
+    if (!summary.sessions) return 'No sessions recorded';
     const pieces = [`${summary.sessions} ${summary.sessions === 1 ? 'session' : 'sessions'}`];
     if (summary.rounds) pieces.push(`${summary.rounds} rounds`);
     if (summary.workSeconds) pieces.push(`${Math.round(summary.workSeconds / 60)} work min`);
     if (summary.disciplines.length) pieces.push(summary.disciplines.join(', '));
-    return `${dateLabel} · ${pieces.join(' · ')}`;
+    return pieces.join(' · ');
+  }
+
+  function formatStatsActivityDetail(dateKey, sessions = getStatsSessions()) {
+    const [year, month, day] = dateKey.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
+    const dateLabel = date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+    return `${dateLabel} · ${formatStatsActivitySummary(dateKey, sessions)}`;
   }
 
   function getStatsWeekStart(date = new Date()) {
@@ -5171,17 +6018,24 @@
     );
   }
 
+  function formatStatsWeekDayDate(dateKey) {
+    const date = new Date(`${dateKey}T12:00:00`);
+    return new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).format(date);
+  }
+
   function renderStatsWeekPage(weekStart, scope = 'stats') {
     const days = getWeeklyActivityDays(weekStart);
     const markup = days.map((day, index) => {
       const title = `${day.fullLabel}: ${day.sessionCount} ${day.sessionCount === 1 ? 'session' : 'sessions'}${day.workMinutes ? `, ${day.workMinutes} active work minutes` : ''}`;
       const disciplineClass = day.dominantDiscipline ? ` activity-${STATS_DISCIPLINES[day.dominantDiscipline].className}` : '';
       const selected = day.dateKey === statsSelectedWeekDate;
+      const selectedDateLabel = selected ? formatStatsWeekDayDate(day.dateKey) : '';
       return `
         <button type="button" class="weekly-day${day.sessionCount ? ' has-activity' : ''}${day.isToday ? ' is-today' : ''}${selected ? ' is-selected' : ''}${disciplineClass}"
           data-date="${day.dateKey}" style="--day-index:${index};--activity-fill:${day.fill.toFixed(3)}"
           aria-pressed="${selected}" aria-label="${escapeHTML(title)}" title="${escapeHTML(title)}"
           onclick="selectStatsActivityDay(this, '${scope}')">
+          ${selected ? `<span class="weekly-day-date">${escapeHTML(selectedDateLabel)}</span>` : ''}
           <span class="weekly-day-label">${escapeHTML(day.label.slice(0, 3))}</span>
           <span class="weekly-day-bar" aria-hidden="true"><span class="weekly-day-bar-fill">${day.disciplineSegments.map(segment => `<span class="weekly-day-bar-segment weekly-day-bar-segment--${STATS_DISCIPLINES[segment.key]?.className || 'other'}" style="--work-share:${segment.share.toFixed(2)}%"></span>`).join('')}</span></span>
           <span class="weekly-day-count">${day.sessionCount ? `${day.sessionCount}×` : '—'}</span>
@@ -5203,11 +6057,19 @@
       const selected = dayButton === button;
       dayButton.classList.toggle('is-selected', selected);
       dayButton.setAttribute('aria-pressed', String(selected));
+      dayButton.querySelector('.weekly-day-date')?.remove();
+      if (selected) {
+        const dateLabel = document.createElement('span');
+        dateLabel.className = 'weekly-day-date';
+        dateLabel.textContent = formatStatsWeekDayDate(dateKey);
+        dateLabel.setAttribute('aria-hidden', 'true');
+        dayButton.insertBefore(dateLabel, dayButton.firstElementChild);
+      }
     });
     const dayDetail = document.getElementById(ids.weekDayDetail);
     if (dayDetail) {
       dayDetail.hidden = false;
-      setStatsAnimatedText(dayDetail, formatStatsActivityDetail(dateKey), 'up');
+      setStatsAnimatedText(dayDetail, formatStatsActivitySummary(dateKey), 'up');
     }
     if (scope === 'stats') {
       if (monthChanged) renderStatsMetricCards();
@@ -5251,7 +6113,7 @@
       selectedButton.setAttribute('aria-pressed', 'true');
       if (dayDetail) {
         dayDetail.hidden = false;
-        dayDetail.textContent = formatStatsActivityDetail(selectedDay);
+        dayDetail.textContent = formatStatsActivitySummary(selectedDay);
       }
     } else {
       statsSelectedWeekDate = '';
@@ -6302,7 +7164,7 @@
     document.documentElement.setAttribute('data-theme', resolvedTheme);
 
     const themeMeta = document.getElementById('meta-theme-color');
-    if (themeMeta) themeMeta.setAttribute('content', resolvedTheme === 'dark' ? '#0F1115' : '#FAF8F5');
+    if (themeMeta) themeMeta.setAttribute('content', resolvedTheme === 'dark' ? '#0B1016' : '#F4F3EF');
   }
 
   if (systemThemeQuery) {
@@ -7566,11 +8428,8 @@
     const presets = state.quickPresets;
     grid.innerHTML = Object.entries(presets).map(([id, preset]) => `
       <button type="button" class="preset-btn edge-shimmer-surface" data-preset-id="${id}"
-        aria-label="Apply ${escapeHTML(preset.name)}: ${preset.rounds} rounds, ${formatPresetDuration(preset.work)} work, ${formatPresetDuration(preset.rest)} rest. Press and hold to save the current settings into this preset.">
-        <span class="preset-btn-heading">
-          <span class="preset-btn-emoji" aria-hidden="true">${escapeHTML(preset.emoji)}</span>
-          <strong>${escapeHTML(preset.name)}</strong>
-        </span>
+        aria-label="Apply ${escapeHTML(preset.name)} preset: ${preset.rounds} rounds, ${formatPresetDuration(preset.work)} work, ${formatPresetDuration(preset.rest)} rest. Hold to save the current settings into this preset.">
+        <span class="preset-btn-emoji" aria-hidden="true">${escapeHTML(preset.emoji)}</span>
         <span class="preset-btn-meta">
           <span class="preset-btn-rounds">${preset.rounds} RDS</span>
           <span class="preset-btn-durations">
