@@ -269,6 +269,7 @@
     }
 
     .app-shell {
+      position: relative;
       width: 100%;
       max-width: 480px;
       min-height: 100vh;
@@ -331,22 +332,34 @@
     .view.is-page-swipe-preview { animation: none !important; will-change: transform; }
     .view.is-page-swipe-preview {
       display: flex !important;
-      position: fixed;
+      position: absolute;
       z-index: 50;
       top: var(--swipe-view-top, 0px);
       right: auto;
-      bottom: 0;
+      bottom: auto;
       left: var(--swipe-view-left, 0px);
-      width: var(--swipe-view-width, 100vw);
-      max-width: none;
+      width: var(--swipe-view-width, 100%);
+      min-width: var(--swipe-view-width, 100%);
+      max-width: var(--swipe-view-width, 100%);
+      height: var(--swipe-view-height, 100%);
       min-height: 0;
+      max-height: none;
+      flex: 0 0 auto;
+      align-self: flex-start;
+      box-sizing: border-box;
       margin: 0;
       overflow-x: hidden;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
       background: var(--bg);
       pointer-events: none;
       transform: translate3d(var(--swipe-view-offset, 100%), 0, 0);
+    }
+    .view.is-page-swipe-preview > * {
+      box-sizing: border-box;
+      min-width: 0;
+      max-width: 100%;
     }
     .view.is-page-swipe-settling { transition: transform 260ms var(--motion-spring) !important; }
     .view.active.is-page-swipe-enter-suppressed { animation: none !important; }
@@ -1889,7 +1902,10 @@
     .stats-discipline-stat .summary-stat-label { min-height: 0; margin-top: 4px; font-size: .59rem; }
     .stats-insight-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .stats-insight-card {
+      --stats-insight-color: var(--brand-accent);
+      --stats-insight-soft: var(--brand-accent-soft);
       display: flex;
+      width: 100%;
       min-width: 0;
       min-height: 82px;
       flex-direction: column;
@@ -1898,11 +1914,28 @@
       padding: 12px 9px;
       border: 1px solid var(--border);
       border-radius: 19px;
+      appearance: none;
+      -webkit-appearance: none;
       background: var(--bg);
+      color: var(--ink);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
       box-shadow: inset 0 1px 0 rgba(255,255,255,.25);
-      transition: border-color var(--motion-control-duration) ease, background-color var(--motion-control-duration) ease, box-shadow var(--motion-control-duration) ease;
+      transition: border-color var(--motion-control-duration) ease, background-color var(--motion-control-duration) ease, box-shadow var(--motion-control-duration) ease, transform 120ms ease;
     }
-    .stats-insight-value { color: var(--ink); font-size: clamp(.95rem, 4vw, 1.2rem); font-weight: 900; letter-spacing: -.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .stats-insight-card:active { transform: scale(.985); }
+    .stats-insight-card:focus-visible { outline: 2px solid var(--stats-insight-color); outline-offset: 2px; }
+    .stats-insight-card.is-color-ready {
+      border-color: color-mix(in srgb, var(--stats-insight-color) 25%, var(--border));
+      background: color-mix(in srgb, var(--stats-insight-soft) 42%, var(--bg));
+    }
+    .stats-insight-card.is-color-ready .stats-insight-value { color: var(--stats-insight-color); }
+    .stats-insight-card .stats-insight-value { color: var(--ink); font-size: clamp(.95rem, 4vw, 1.2rem); font-weight: 900; letter-spacing: -.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; transition: color 260ms ease; }
+    .stats-insight-card--best-weekday { --stats-insight-color: var(--sage); --stats-insight-soft: var(--sage-soft); }
+    .stats-insight-card--average-session { --stats-insight-color: var(--cobalt); --stats-insight-soft: var(--cobalt-soft); }
+    .stats-insight-card--active-days { --stats-insight-color: var(--amber); --stats-insight-soft: var(--amber-soft); }
     .stats-insight-label { color: var(--ink-muted); font-size: .58rem; font-weight: 800; line-height: 1.25; text-transform: uppercase; }
     #view-stats [hidden], .summary-sheet .stats-activity-stage > [hidden] { display: none !important; }
     @media (max-width: 380px) {
@@ -3613,7 +3646,6 @@
               <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
             </div>
             <div class="stats-month-track" id="stats-month-track" role="region" tabindex="0" aria-label="Daily activity history. Scroll vertically through a seven-column calendar heatmap, Sunday through Saturday."></div>
-          
             <div class="stats-heatmap-key">
               <div class="stats-heatmap-legend" aria-label="Activity intensity: less to more sessions">
                 <span>Less</span>
@@ -3631,8 +3663,19 @@
               </div>
             </div>
           </div>
-<div class="weekly-activity-detail stats-activity-detail" id="stats-month-detail" role="status" aria-live="polite">Select a day to see its activity.</div>
+          <div class="weekly-activity-detail stats-activity-detail" id="stats-month-detail" role="status" aria-live="polite">Select a day to see its activity.</div>
         </div>
+      </div>
+      <div class="stats-insight-grid" id="stats-insight-grid" role="group" aria-label="Independent weekly training insights. Tap an individual card to change its period.">
+        <button type="button" class="stats-insight-card stats-insight-card--best-weekday" data-period="week" aria-pressed="false" aria-label="Most active day. Weekly value. Tap to switch to monthly statistics." onclick="toggleStatsInsightPeriod(this)">
+          <span class="stats-insight-value" id="stats-best-weekday">—</span><span class="stats-insight-label">Most active day</span>
+        </button>
+        <button type="button" class="stats-insight-card stats-insight-card--average-session" data-period="week" aria-pressed="false" aria-label="Average session. Weekly value. Tap to switch to monthly statistics." onclick="toggleStatsInsightPeriod(this)">
+          <span class="stats-insight-value" id="stats-average-session">0m</span><span class="stats-insight-label">Average session</span>
+        </button>
+        <button type="button" class="stats-insight-card stats-insight-card--active-days" data-period="week" aria-pressed="false" aria-label="Active days. Weekly value. Tap to switch to monthly statistics." onclick="toggleStatsInsightPeriod(this)">
+          <span class="stats-insight-value" id="stats-active-days">0</span><span class="stats-insight-label" id="stats-active-days-label">Active days this week</span>
+        </button>
       </div>
     </section>
 
@@ -3665,13 +3708,6 @@
       <div class="stats-discipline-list" id="stats-discipline-list"></div>
     </section>
 
-    <section class="stats-section stats-rhythm-section" aria-label="Training rhythm">
-      <div class="stats-insight-grid" id="stats-insight-grid">
-        <article class="stats-insight-card"><span class="stats-insight-value" id="stats-active-days">0</span><span class="stats-insight-label" id="stats-active-days-label">Active days this month</span></article>
-        <article class="stats-insight-card"><span class="stats-insight-value" id="stats-average-session">0m</span><span class="stats-insight-label">Average session</span></article>
-        <article class="stats-insight-card"><span class="stats-insight-value" id="stats-best-weekday">—</span><span class="stats-insight-label">Most active day</span></article>
-      </div>
-    </section>
 <!-- Statistics: local data management and theme preference. -->
     <div class="settings-card danger-zone edge-shimmer-surface stats-data-management" id="stats-data-management-card">
       <h2>Data Management</h2>
@@ -3848,7 +3884,7 @@
   const pendingValueChanges = new Map();
   const cfgNumberAnimations = new WeakMap();
   const pendingCfgNumberChanges = new Map();
-  const CFG_NUMBER_ANIMATION_DURATION = 250;
+  const CFG_NUMBER_ANIMATION_DURATION = 100;
 
   function animateValueChange(element, delayMs = 0, direction = 'up') {
     if (!element || !element.classList) return;
@@ -4520,6 +4556,7 @@
   let statsMonthDates = [];
   let statsMonthIndex = 0;
   let statsMonthScrollFrame = null;
+  const statsMonthSyncNeedsPosition = { stats: false, summary: false };
   let statsSelectedMonthDate = '';
   let statsMonthlyExpanded = false;
   let statsActivityTransitionTimer = null;
@@ -4635,6 +4672,76 @@
 
   function getStatsActiveMonth() {
     return statsMonthDates[statsMonthIndex] || getStatsCurrentMonth();
+  }
+
+  function ensureStatsMonthIndexForDate(date) {
+    if (!(date instanceof Date) || !Number.isFinite(date.getTime())) return false;
+    const targetMonth = new Date(date.getFullYear(), date.getMonth(), 1);
+    if (!statsMonthDates.length) {
+      statsMonthDates = getStatsMonthDates();
+      if (!statsMonthDates.length) statsMonthDates = [getStatsCurrentMonth()];
+      const currentIndex = statsMonthDates.findIndex(month => getStatsMonthKey(month) === getStatsMonthKey(getStatsCurrentMonth()));
+      statsMonthIndex = currentIndex >= 0 ? currentIndex : 0;
+    }
+
+    const firstMonth = statsMonthDates[0];
+    if (targetMonth < firstMonth) {
+      const previousLastDay = new Date(firstMonth.getFullYear(), firstMonth.getMonth(), 0);
+      const earlierMonths = buildStatsMonthStarts(targetMonth, previousLastDay);
+      statsMonthDates = earlierMonths.concat(statsMonthDates);
+      statsMonthIndex += earlierMonths.length;
+    } else {
+      addStatsMonthStartsThrough(targetMonth);
+    }
+
+    const nextIndex = statsMonthDates.findIndex(month => getStatsMonthKey(month) === getStatsMonthKey(targetMonth));
+    if (nextIndex < 0) return false;
+    const changed = nextIndex !== statsMonthIndex;
+    statsMonthIndex = nextIndex;
+    return changed;
+  }
+
+  function syncStatsMonthToDate(date) {
+    const changed = ensureStatsMonthIndexForDate(date);
+    if (changed) {
+      statsMonthSyncNeedsPosition.stats = true;
+      statsMonthSyncNeedsPosition.summary = true;
+    }
+    return changed;
+  }
+
+  function syncStatsMonthToWeek(weekStart) {
+    const weekAnchor = makeStatsWeekStartOffset(weekStart, 0);
+    weekAnchor.setDate(weekAnchor.getDate() + 3); // Wednesday anchors a cross-month week.
+    return syncStatsMonthToDate(weekAnchor);
+  }
+
+  function markOtherStatsMonthTrackForSync(scope = 'stats') {
+    const otherScope = scope === 'summary' ? 'stats' : 'summary';
+    statsMonthSyncNeedsPosition[otherScope] = true;
+  }
+
+  function syncStatsWeekToMonth(monthStart) {
+    const activeMonth = new Date(monthStart.getFullYear(), monthStart.getMonth(), 1);
+    const selected = statsSelectedWeekDate ? new Date(`${statsSelectedWeekDate}T00:00:00`) : null;
+    const anchorDate = selected && selected.getFullYear() === activeMonth.getFullYear() && selected.getMonth() === activeMonth.getMonth()
+      ? selected
+      : new Date(activeMonth.getFullYear(), activeMonth.getMonth(), 15);
+    const nextWeekStart = getStatsWeekStart(anchorDate);
+    const changed = !statsWeekStartDate || formatDateKey(nextWeekStart) !== formatDateKey(statsWeekStartDate);
+    statsWeekStartDate = nextWeekStart;
+    if (!statsSelectedWeekDate || !selected || selected.getFullYear() !== activeMonth.getFullYear() || selected.getMonth() !== activeMonth.getMonth()) {
+      statsSelectedWeekDate = formatDateKey(anchorDate);
+    }
+    return changed;
+  }
+
+  function getStatsInsightCardsForPeriods(periods) {
+    const grid = document.getElementById('stats-insight-grid');
+    if (!grid) return [];
+    const changedPeriods = new Set(periods);
+    return [...grid.querySelectorAll('.stats-insight-card')]
+      .filter(card => changedPeriods.has(card.dataset.period));
   }
 
   function animateStatsIntegerValue(animation, element, targetValue, format, delayMs = 0) {
@@ -4883,53 +4990,137 @@
     renderStatsDisciplineBreakdown();
   }
 
-  function renderStatsInsights(sessions = getStatsSessions()) {
-    let startDate;
-    let endDate;
-    let periodLabel;
+  function toggleStatsInsightPeriod(card) {
+    if (!(card instanceof HTMLElement) || !card.classList.contains('stats-insight-card')) return;
+    card.dataset.period = card.dataset.period === 'month' ? 'week' : 'month';
+    renderStatsInsights(getStatsSessions(), card);
+  }
 
-    if (statsMonthlyExpanded) {
-      startDate = getStatsActiveMonth();
-      endDate = new Date(startDate.getFullYear(), startDate.getMonth() + 1, 0);
-      periodLabel = 'month';
-    } else {
-      startDate = getStatsWeekStart(statsWeekStartDate || new Date());
-      endDate = new Date(startDate);
-      endDate.setDate(endDate.getDate() + 6);
-      periodLabel = 'week';
+  function setStatsInsightValueStatic(animation, element, value, format) {
+    if (!element) return;
+    if (animation?.frame !== null && animation?.frame !== undefined) cancelAnimationFrame(animation.frame);
+    if (animation?.delayTimer !== null && animation?.delayTimer !== undefined) clearTimeout(animation.delayTimer);
+    if (animation) {
+      animation.currentValue = Math.max(0, Math.round(Number(value) || 0));
+      animation.frame = null;
+      animation.delayTimer = null;
+      element.textContent = format(animation.currentValue);
+      return;
     }
+    const cleanup = valueChangeCleanup.get(element);
+    if (cleanup) cleanup();
+    pendingValueChanges.delete(element);
+    element.textContent = String(value);
+  }
 
-    const startKey = formatDateKey(startDate);
-    const endKey = formatDateKey(endDate);
-    const periodSessions = sessions.filter(session => session.dateKey >= startKey && session.dateKey <= endKey);
-    const activeDates = new Set(periodSessions.map(session => session.dateKey));
-    const trainingSeconds = periodSessions.reduce((sum, session) => sum + session.durationSeconds, 0);
-    const weekdayTrainingSeconds = Array(7).fill(0);
-    periodSessions.forEach(session => {
-      weekdayTrainingSeconds[session.date.getDay()] += session.durationSeconds;
+  function renderStatsInsights(sessions = getStatsSessions(), animatedCard = null) {
+    const grid = document.getElementById('stats-insight-grid');
+    if (!grid) return;
+
+    grid.setAttribute('aria-label', 'Independent training insights. Tap an individual card to switch between weekly and monthly statistics.');
+
+    const cardsToRender = Array.from(grid.querySelectorAll('.stats-insight-card'));
+    const animatedCards = animatedCard instanceof HTMLElement
+      ? new Set([animatedCard])
+      : animatedCard instanceof Set || Array.isArray(animatedCard)
+        ? new Set(animatedCard)
+        : new Set();
+
+    cardsToRender.forEach(card => {
+      const period = card.dataset.period === 'month' ? 'month' : 'week';
+      const isMonth = period === 'month';
+      let startDate;
+      let endDate;
+
+      if (isMonth) {
+        startDate = getStatsActiveMonth();
+        endDate = new Date(startDate.getFullYear(), startDate.getMonth() + 1, 0);
+      } else {
+        startDate = getStatsWeekStart(statsWeekStartDate || new Date());
+        endDate = new Date(startDate);
+        endDate.setDate(endDate.getDate() + 6);
+      }
+
+      const startKey = formatDateKey(startDate);
+      const endKey = formatDateKey(endDate);
+      const periodSessions = sessions.filter(session => session.dateKey >= startKey && session.dateKey <= endKey);
+      const activeDates = new Set(periodSessions.map(session => session.dateKey));
+      const trainingSeconds = periodSessions.reduce((sum, session) => sum + session.durationSeconds, 0);
+      const averageSessionSeconds = periodSessions.length ? trainingSeconds / periodSessions.length : 0;
+      const weekdayTrainingSeconds = Array(7).fill(0);
+      periodSessions.forEach(session => {
+        weekdayTrainingSeconds[session.date.getDay()] += session.durationSeconds;
+      });
+      const mostActiveSeconds = Math.max(...weekdayTrainingSeconds);
+      const bestWeekday = mostActiveSeconds > 0
+        ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][weekdayTrainingSeconds.indexOf(mostActiveSeconds)]
+        : '—';
+
+      const shouldAnimate = animatedCards.has(card);
+      const isBestWeekday = card.classList.contains('stats-insight-card--best-weekday');
+      const isAverageSession = card.classList.contains('stats-insight-card--average-session');
+      const isActiveDays = card.classList.contains('stats-insight-card--active-days');
+      const valueElement = card.querySelector('.stats-insight-value');
+      const labelElement = card.querySelector('.stats-insight-label');
+      const currentPeriod = isMonth ? 'Monthly' : 'Weekly';
+      const nextPeriod = isMonth ? 'weekly' : 'monthly';
+
+      if (isBestWeekday) {
+        const nextTarget = String(bestWeekday);
+        if (valueElement?.dataset.statsInsightTarget !== nextTarget) {
+          if (shouldAnimate) setStatsAnimatedText(valueElement, bestWeekday, 'up');
+          else setStatsInsightValueStatic(null, valueElement, bestWeekday);
+          if (valueElement) valueElement.dataset.statsInsightTarget = nextTarget;
+        }
+      } else if (isAverageSession) {
+        const nextTarget = String(Math.max(0, Math.round(averageSessionSeconds)));
+        if (valueElement?.dataset.statsInsightTarget !== nextTarget) {
+          if (shouldAnimate) {
+            animateStatsIntegerValue(
+              statsInsightAnimations.averageSession,
+              valueElement,
+              averageSessionSeconds,
+              formatStatsDuration
+            );
+          } else {
+            setStatsInsightValueStatic(
+              statsInsightAnimations.averageSession,
+              valueElement,
+              averageSessionSeconds,
+              formatStatsDuration
+            );
+          }
+          if (valueElement) valueElement.dataset.statsInsightTarget = nextTarget;
+        }
+      } else if (isActiveDays) {
+        const nextTarget = String(activeDates.size);
+        if (valueElement?.dataset.statsInsightTarget !== nextTarget) {
+          if (shouldAnimate) {
+            animateStatsIntegerValue(
+              statsInsightAnimations.activeDays,
+              valueElement,
+              activeDates.size,
+              value => value.toLocaleString()
+            );
+          } else {
+            setStatsInsightValueStatic(
+              statsInsightAnimations.activeDays,
+              valueElement,
+              activeDates.size,
+              value => value.toLocaleString()
+            );
+          }
+          if (valueElement) valueElement.dataset.statsInsightTarget = nextTarget;
+        }
+        if (labelElement) labelElement.textContent = `Active days this ${period}`;
+      }
+
+      card.classList.toggle('is-color-ready', isMonth);
+      card.setAttribute('aria-pressed', String(isMonth));
+      const label = labelElement?.textContent.trim() || 'Training insight';
+      card.setAttribute('aria-label', `${label}. ${currentPeriod.toLowerCase()} value. Tap to switch to ${nextPeriod} statistics.`);
+      card.title = `Tap to switch this card to ${nextPeriod} statistics`;
     });
-    const mostActiveSeconds = Math.max(...weekdayTrainingSeconds);
-    const bestWeekday = mostActiveSeconds > 0
-      ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][weekdayTrainingSeconds.indexOf(mostActiveSeconds)]
-      : '—';
-
-    const activeDaysLabel = document.getElementById('stats-active-days-label');
-    if (activeDaysLabel) activeDaysLabel.textContent = `Active days this ${periodLabel}`;
-
-    animateStatsIntegerValue(
-      statsInsightAnimations.activeDays,
-      document.getElementById('stats-active-days'),
-      activeDates.size,
-      value => value.toLocaleString()
-    );
-    animateStatsIntegerValue(
-      statsInsightAnimations.averageSession,
-      document.getElementById('stats-average-session'),
-      periodSessions.length ? trainingSeconds / periodSessions.length : 0,
-      formatStatsDuration,
-      45
-    );
-    setStatsAnimatedText(document.getElementById('stats-best-weekday'), bestWeekday, 'up', 90);
   }
 
   function formatStatsActivityDetail(dateKey, sessions = getStatsSessions()) {
@@ -5006,6 +5197,7 @@
     const ids = getStatsActivityIds(scope);
     statsWeekStartDate = getStatsWeekStart(new Date(`${dateKey}T00:00:00`));
     statsSelectedWeekDate = dateKey;
+    const monthChanged = syncStatsMonthToDate(new Date(`${dateKey}T00:00:00`));
     const container = document.getElementById(ids.weekPages);
     container?.querySelectorAll('.weekly-day').forEach(dayButton => {
       const selected = dayButton === button;
@@ -5017,7 +5209,11 @@
       dayDetail.hidden = false;
       setStatsAnimatedText(dayDetail, formatStatsActivityDetail(dateKey), 'up');
     }
-    if (scope === 'stats') renderStatsInsights();
+    if (scope === 'stats') {
+      if (monthChanged) renderStatsMetricCards();
+      const changedPeriods = monthChanged ? ['week', 'month'] : ['week'];
+      renderStatsInsights(getStatsSessions(), getStatsInsightCardsForPeriods(changedPeriods));
+    }
   }
 
   function makeStatsWeekStartOffset(weekStart, offset) {
@@ -5167,7 +5363,12 @@
       const nextWeekStart = new Date(year, month - 1, day);
       if (!statsWeekStartDate || formatDateKey(nextWeekStart) !== formatDateKey(statsWeekStartDate)) {
         statsWeekStartDate = nextWeekStart;
-        if (scope === 'stats') renderStatsInsights();
+        const monthChanged = syncStatsMonthToWeek(nextWeekStart);
+        if (scope === 'stats') {
+          if (monthChanged) renderStatsMetricCards();
+          const changedPeriods = monthChanged ? ['week', 'month'] : ['week'];
+          renderStatsInsights(getStatsSessions(), getStatsInsightCardsForPeriods(changedPeriods));
+        }
       }
     });
     statsWeekScrollFrames.set(track, frame);
@@ -5312,7 +5513,7 @@
     addStatsMonthStartsThrough(endDate);
   }
 
-  function renderStatsMonthActivity({ recenterToday = false, scope = 'stats' } = {}) {
+  function renderStatsMonthActivity({ recenterToday = false, recenterActiveMonth = false, scope = 'stats' } = {}) {
     const ids = getStatsActivityIds(scope);
     const track = document.getElementById(ids.monthTrack);
     if (!track) return;
@@ -5390,20 +5591,22 @@
 
     requestAnimationFrame(() => {
       if (!isStatsActivityScopeActive(scope, document.getElementById(ids.monthView))) return;
-      const retainedSelection = !recenterToday && previousSelectedDate &&
-        track.querySelector(`.stats-month-day[data-date="${previousSelectedDate}"]`);
       const activeMonthAnchor = `${previousActiveMonthKey}-15`;
+      const shouldCenterActiveMonth = recenterActiveMonth || statsMonthSyncNeedsPosition[scope];
+      const retainedSelection = !recenterToday && !shouldCenterActiveMonth && previousSelectedDate &&
+        previousSelectedDate.slice(0, 7) === previousActiveMonthKey &&
+        track.querySelector(`.stats-month-day[data-date="${previousSelectedDate}"]`);
       const selectedKey = recenterToday
         ? todayKey
         : retainedSelection
           ? previousSelectedDate
-          : !hadContent && track.querySelector(`.stats-month-day[data-date="${activeMonthAnchor}"]`)
+          : track.querySelector(`.stats-month-day[data-date="${activeMonthAnchor}"]`)
             ? activeMonthAnchor
             : todayKey;
       const selectedButton = track.querySelector(`.stats-month-day[data-date="${selectedKey}"]`);
-      const centerKey = recenterToday ? todayKey : !hadContent ? activeMonthAnchor : selectedKey;
+      const centerKey = recenterToday ? todayKey : activeMonthAnchor;
       const centerButton = track.querySelector(`.stats-month-day[data-date="${centerKey}"]`);
-      if (recenterToday || !hadContent) {
+      if (recenterToday || shouldCenterActiveMonth || !hadContent) {
         if (centerButton) {
           const trackBounds = track.getBoundingClientRect();
           const centerBounds = centerButton.getBoundingClientRect();
@@ -5425,16 +5628,17 @@
           setStatsMonthScrollTop(track, previousScrollTop);
         }
       }
-      if (selectedButton) selectStatsMonthDay(selectedButton, false, scope);
+      if (selectedButton) selectStatsMonthDay(selectedButton, false, scope, false);
       if (scope === 'stats') renderStatsInsights();
+      if (shouldCenterActiveMonth) statsMonthSyncNeedsPosition[scope] = false;
       handleStatsMonthScroll(scope);
     });
   }
 
-  function updateStatsActiveMonth(scope = 'stats') {
+  function updateStatsActiveMonth(scope = 'stats', animatedPeriods = ['month']) {
     if (scope === 'stats') {
       renderStatsMetricCards();
-      renderStatsInsights();
+      renderStatsInsights(getStatsSessions(), getStatsInsightCardsForPeriods(animatedPeriods));
     }
   }
 
@@ -5478,11 +5682,15 @@
       const nextIndex = statsMonthDates.findIndex(date => getStatsMonthKey(date) === monthKey);
       if (nextIndex < 0 || nextIndex === statsMonthIndex) return;
       statsMonthIndex = nextIndex;
-      updateStatsActiveMonth(scope);
+      markOtherStatsMonthTrackForSync(scope);
+      statsMonthSyncNeedsPosition[scope] = false;
+      const weekChanged = syncStatsWeekToMonth(statsMonthDates[nextIndex]);
+      const changedPeriods = weekChanged ? ['month', 'week'] : ['month'];
+      updateStatsActiveMonth(scope, changedPeriods);
     });
   }
 
-  function selectStatsMonthDay(button, animate = true, scope = 'stats') {
+  function selectStatsMonthDay(button, animate = true, scope = 'stats', syncTimeline = true) {
     if (!button || button.disabled) return;
     const ids = getStatsActivityIds(scope);
     const track = document.getElementById(ids.monthTrack);
@@ -5497,9 +5705,23 @@
     const [year, month] = button.dataset.date.split('-').map(Number);
     const monthKey = `${year}-${String(month).padStart(2, '0')}`;
     const nextIndex = statsMonthDates.findIndex(date => getStatsMonthKey(date) === monthKey);
-    if (nextIndex >= 0 && nextIndex !== statsMonthIndex) {
+    const monthChanged = nextIndex >= 0 && nextIndex !== statsMonthIndex;
+    if (monthChanged) {
       statsMonthIndex = nextIndex;
-      updateStatsActiveMonth(scope);
+      markOtherStatsMonthTrackForSync(scope);
+      statsMonthSyncNeedsPosition[scope] = false;
+    }
+    let weekChanged = false;
+    if (syncTimeline) {
+      const selectedDate = new Date(`${button.dataset.date}T00:00:00`);
+      const nextWeekStart = getStatsWeekStart(selectedDate);
+      weekChanged = !statsWeekStartDate || formatDateKey(nextWeekStart) !== formatDateKey(statsWeekStartDate);
+      statsWeekStartDate = nextWeekStart;
+      statsSelectedWeekDate = button.dataset.date;
+    }
+    if (scope === 'stats' && (monthChanged || weekChanged)) {
+      const changedPeriods = [ ...(monthChanged ? ['month'] : []), ...(weekChanged ? ['week'] : []) ];
+      updateStatsActiveMonth(scope, changedPeriods);
     }
 
     const detail = document.getElementById(ids.monthDetail);
@@ -5566,14 +5788,12 @@
     next.inert = false;
     next.setAttribute('aria-hidden', 'false');
     next.classList.add('is-view-entering');
-    if (nextMonthly) renderStatsMonthActivity({ recenterToday: true, scope });
+    if (nextMonthly) renderStatsMonthActivity({ scope });
     else {
-      renderStatsWeeklyActivity({ recenterToday: true, scope });
-      if (scope === 'stats') {
-        renderStatsMetricCards();
-        renderStatsInsights();
-      }
+      renderStatsWeeklyActivity({ scope });
+      if (scope === 'stats') renderStatsMetricCards();
     }
+    if (scope === 'stats') renderStatsInsights();
 
     stage.style.height = `${startHeight}px`;
     const endHeight = next.getBoundingClientRect().height;
@@ -5623,6 +5843,7 @@
     }, 1900);
   }
 
+
   function resetStatsValueAnimations() {
     [statsMetricAnimations, statsInsightAnimations, statsDisciplineAnimations].forEach(group => {
       Object.values(group).forEach(animation => {
@@ -5644,7 +5865,7 @@
     renderStatsMetricCards(sessions);
     animateStatsMetricCardColors();
     renderStatsDisciplineBreakdown(sessions);
-    renderStatsInsights(sessions);
+    renderStatsInsights(sessions, false);
     const streak = document.getElementById('stats-current-streak');
     if (streak) streak.textContent = `🔥 ${state.stats.streak || 0} day streak`;
   }
@@ -6829,6 +7050,7 @@
       preview.style.removeProperty('--swipe-view-top');
       preview.style.removeProperty('--swipe-view-left');
       preview.style.removeProperty('--swipe-view-width');
+      preview.style.removeProperty('--swipe-view-height');
       preview.style.removeProperty('--swipe-view-offset');
       preview.style.removeProperty('transform');
       preview.style.removeProperty('transition');
@@ -6865,19 +7087,24 @@
 
       const rect = record.active.getBoundingClientRect();
       const shellRect = shell.getBoundingClientRect();
-      const top = Math.max(0, rect.top);
+      const top = rect.top - shellRect.top + shell.scrollTop;
+      const left = rect.left - shellRect.left + shell.scrollLeft;
+      const width = rect.width || shell.clientWidth;
+      const height = rect.height || Math.max(1, shell.clientHeight - top);
       preview.classList.add('is-page-swipe-preview');
       preview.style.setProperty('--swipe-view-top', `${top}px`);
-      preview.style.setProperty('--swipe-view-left', `${rect.left}px`);
-      preview.style.setProperty('--swipe-view-width', `${rect.width}px`);
-      preview.style.setProperty('--swipe-view-offset', `${direction * rect.width}px`);
-      preview.style.transform = `translate3d(${direction * rect.width}px, 0, 0)`;
+      preview.style.setProperty('--swipe-view-left', `${left}px`);
+      preview.style.setProperty('--swipe-view-width', `${width}px`);
+      preview.style.setProperty('--swipe-view-height', `${height}px`);
+      preview.style.setProperty('--swipe-view-offset', `${direction * width}px`);
+      preview.style.transform = `translate3d(${direction * width}px, 0, 0)`;
       preview.style.transition = 'none';
 
       record.preview = preview;
       record.previewName = nextName;
       record.direction = direction;
-      record.width = rect.width || shellRect.width;
+      record.width = width;
+      record.height = height;
       return true;
     }
 
